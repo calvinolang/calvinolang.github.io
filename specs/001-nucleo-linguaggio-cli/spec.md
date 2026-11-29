@@ -6,6 +6,16 @@
 **Riferimento Visione**: Tappa 1 di [docs/visione.md](../../docs/visione.md)
 **Input**: Descrizione utente: "Tappa 1 di docs/visione.md: il nucleo del linguaggio Calvino e l'interprete da riga di comando. Un principiante deve poter: scrivere un file .calvino con costanti e variabili, numeri, testi, booleani, liste, oggetti semplici, condizioni, cicli e funzioni (anche anonime e passate come valori), e stampare risultati; eseguirlo con `calvino programma.calvino`; aprire con `calvino` una console interattiva dall'aspetto simile ad agy o claude-cli: prompt, colori, comandi che iniziano con `/` (`/aiuto`, `/carica`, `/esegui`, `/esci`); ricevere errori in italiano con riga, colonna, spiegazione e suggerimento. Proponi la tabella completa delle parole chiave italiane. Dove ha senso, riprendi quelle della versione precedente (manuale calvino.pdf nella cartella). Fuori da questa tappa: grafica, agenti, console web, plugin VS Code, sito. Vincolo: il nucleo dovrà funzionare anche nel browser senza modifiche, perché la tappa 2 è la console web."
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: Quando nella console interattiva l'utente esegue `/esegui` su un file `.calvino` (magari una seconda volta dopo averlo modificato nell'editor), come deve comportarsi la console rispetto al disco e allo stato della sessione? → A: `/esegui` rilegge sempre il file dal disco, azzera lo stato precedente della sessione ed esegue il file lasciandone le definizioni pronte nella console per i comandi successivi (in caso di errore mantiene lo stato precedente).
+- Q: Quando un utente dichiara una variabile senza annotazione di tipo esplicita (ad esempio `variabile x = 10`), può poi assegnarle un valore di tipo diverso come `x = "ciao"`? → A: No: il tipo viene inferito dal valore iniziale (`variabile x = 10` è di tipo `numero`), quindi `x = "ciao"` genera un errore di tipo; per accettare più tipi si annota esplicitamente (es. `variabile x: numero | testo = 10`).
+- Q: Quali operatori logici deve usare Calvino per AND, OR e NOT nelle espressioni booleane? → A: Solo le parole italiane `e`, `o`, `non` (che diventano parole chiave riservate); se l'utente scrive `&&`, `||` o `!` riceve un errore didattico che suggerisce `e`, `o`, `non`.
+- Q: Scrivere `"Punteggio: " + 10` (sommare un `testo` e un `numero` con `+`) deve funzionare convertendo il numero in testo oppure generare un errore di tipo? → A: Errore di tipo con suggerimento didattico: `+` somma solo `numero + numero` oppure concatena solo `testo + testo`; per mescolare tipi si usano `` `Punteggio: ${n}` ``, `inTesto(n)` oppure `stampa("Punteggio:", n)`.
+- Q: I metodi su liste `.inverti()` e `.ordina(confronto?)` devono restituire una nuova lista lasciando invariata quella originale, oppure modificare la lista originale sul posto? → A: Restituiscono sempre una nuova lista senza modificare l'originale (coerente con `.mappa()`, `.filtra()`, `.fetta()`).
+
 ## Scenari Utente e Verifica *(obbligatorio)*
 
 ### Storia Utente 1 - Scrivere ed eseguire un file `.calvino` da riga di comando (Priorità: P1)
@@ -206,8 +216,9 @@ dipendenze da sistema operativo o terminale.
     singole `'...'` e stringhe interpolate `` `...${espressione}...` ``), `booleano` (`vero`,
     `falso`), `nullo`, liste (`[a, b, c]`) e oggetti semplici (`{ chiave: valore }`);
   - operatori aritmetici (`+`, `-`, `*`, `/`, `%`, `**`), di confronto (`==`, `!=`, `<`, `<=`, `>`,
-    `>=`), logici (`&&`, `||`, `!`), di assegnazione (`=`, `+=`, `-=`, `*=`, `/=`) e operatore
-    condizionale ternario (`condizione ? seVero : seFalso`);
+    `>=`), logici in italiano (`e`, `o`, `non`, con valutazione a cortocircuito per `e` e `o`), di
+    assegnazione (`=`, `+=`, `-=`, `*=`, `/=`) e operatore condizionale ternario (`condizione ?
+    seVero : seFalso`);
   - commenti su singola riga (`// ...`) e multiriga (`/* ... */`);
   - istruzioni di controllo del flusso: `se` / `altrimenti se` / `altrimenti`, `scegli` / `caso` /
     `predefinito`, `mentre`, `per` (forma classica con inizializzazione/condizione/aggiornamento,
@@ -221,8 +232,10 @@ dipendenze da sistema operativo o terminale.
 - **FR-002**: Il nucleo DEVE supportare annotazioni di tipo opzionali in stile TypeScript con parole
   italiane (`numero`, `testo`, `booleano`, `vuoto`, `nullo`, `qualsiasi`, `Lista<T>`, `T[]`, tipi
   oggetto `{ campo: T }`, tipi funzione `(a: T) => R`, unioni `A | B` e alias con `tipo Nome = ...`).
-  Quando le annotazioni sono omesse, il nucleo DEVE inferire i tipi dove possibile senza costringere
-  il principiante a scriverle.
+  Quando le annotazioni sono omesse, il nucleo DEVE inferire il tipo dal valore iniziale e
+  mantenerlo vincolante per le riassegnazioni successive (es. `variabile x = 10` inferisce `numero`,
+  quindi `x = "ciao"` produce un errore di tipo; per ammettere più tipi occorre un'annotazione
+  esplicita come `numero | testo` o `qualsiasi`).
 - **FR-003**: Il nucleo DEVE verificare la coerenza dei tipi e delle dichiarazioni (es. utilizzo di
   identificatori non dichiarati, riassegnazione di `costante`, incompatibilità di tipo nelle
   annotazioni, nelle chiamate di funzione o negli operatori come `numero + booleano`) prima di
@@ -234,8 +247,10 @@ dipendenze da sistema operativo o terminale.
   oggetti semplici.
 - **FR-005**: Il nucleo DEVE trattare `==` e `!=` come confronto stretto di valore e tipo (senza
   conversioni implicite tra `numero`, `testo` e `booleano`), e NON DEVE eseguire coercizioni
-  implicite ambigue tra tipi incompatibili (es. `"5" - 2` è errore di tipo; per concatenare un
-  numero a un testo si usa l'interpolazione `` `Risultato: ${n}` `` oppure `inTesto(n)`).
+  implicite tra tipi incompatibili: l'operatore `+` accetta esclusivamente `numero + numero` oppure
+  `testo + testo`, mentre `testo + numero` (es. `"Punteggio: " + 10`) e `"5" - 2` DEVONO produrre
+  un errore di tipo con suggerimento esplicito di usare l'interpolazione `` `Punteggio: ${n}` ``,
+  `inTesto(n)` oppure `stampa("Punteggio:", n)`.
 - **FR-006**: Il nucleo DEVE supportare identificatori con caratteri alfabetici italiani accentati
   (es. `età`, `città`, `velocità`) oltre a lettere ASCII, cifre non iniziali e `_`.
 
@@ -257,7 +272,10 @@ dipendenze da sistema operativo o terminale.
   `.lunghezza`, `.aggiungi(elemento)`, `.rimuoviUltimo()`, `.mappa(fn)`, `.filtra(fn)`,
   `.riduci(fn, iniziale)`, `.perOgni(fn)`, `.trova(fn)`, `.contiene(elemento)`, `.inverti()`,
   `.ordina(confronto?)`, `.unisci(separatore?)`, `.fetta(inizio, fine?)` e accesso/modifica per
-  indice `lista[i]` (base 0).
+  indice `lista[i]` (base 0). I metodi `.inverti()` e `.ordina(confronto?)` DEVONO restituire una
+  nuova lista lasciando invariata la lista originale (in coerenza con `.mappa()`, `.filtra()` e
+  `.fetta()`); le modifiche sul posto sono riservate a `.aggiungi()`, `.rimuoviUltimo()` e
+  `lista[i] = ...`.
 - **FR-011**: Il nucleo DEVE fornire un oggetto `Matematica` con costanti e funzioni matematiche
   essenziali in italiano (`PI`, `E`, `radice`, `potenza`, `assoluto`, `arrotonda`, `pavimento`,
   `soffitto`, `minimo`, `massimo`, `seno`, `coseno`, `tangente`, `logaritmo`, `casuale`,
@@ -299,10 +317,12 @@ dipendenze da sistema operativo o terminale.
   - `/carica <percorso>`: carica in memoria il file `.calvino` indicato, ne verifica la validità di
     lettura e lo imposta come file corrente della sessione (mostrando un messaggio di conferma con
     percorso e numero di righe);
-  - `/esegui [percorso]`: esegue il file `.calvino` indicato oppure, se omesso, l'ultimo file
-    caricato con `/carica`, mostrando l'output nella console e rendendo disponibili nella sessione le
-    definizioni di primo livello eseguite; in caso di errore mostra la diagnostica formattata senza
-    corrompere lo stato precedente della sessione;
+  - `/esegui [percorso]`: rilegge sempre dal disco il file `.calvino` indicato (aggiornando il file
+    attivo) oppure, se omesso, rilegge dal disco il file attivo caricato con `/carica`; azzera lo
+    stato precedente della sessione ed esegue il file lasciando nella console tutte le definizioni
+    di primo livello pronte per i comandi successivi; in caso di errore (lettura, sintassi, tipi o
+    esecuzione) mostra la diagnostica formattata e mantiene intatto lo stato precedente della
+    sessione;
   - `/esci`: termina la console in modo ordinato;
   - `/pulisci`: pulisce la schermata mantenendo lo stato della sessione;
   - `/azzera`: ripristina uno stato di sessione pulito eliminando variabili, funzioni e file
@@ -358,6 +378,9 @@ dipendenze da sistema operativo o terminale.
 | `predefinito` | `default` | Ramo di riserva in `scegli` | Nuova (da TypeScript) |
 | `vero` | `true` | Valore booleano vero | Traduce `true` (cap. 2.4) |
 | `falso` | `false` | Valore booleano falso | Traduce `false` (cap. 2.4) |
+| `e` | `&&` | Operatore logico AND (con cortocircuito) | Sostituisce `&&` (cap. 2.4) in italiano |
+| `o` | `\|\|` | Operatore logico OR (con cortocircuito) | Sostituisce `\|\|` (cap. 2.4) in italiano |
+| `non` | `!` | Operatore logico NOT (negazione) | Sostituisce `!` (cap. 2.4) in italiano |
 | `nullo` | `null` | Assenza esplicita di valore | Traduce `null` ("valore nullo", cap. 2.5) |
 | `tipo` | `type` | Dichiara un alias di tipo | Nuova (da TypeScript) |
 | `tipoDi` | `typeof` | Restituisce il tipo di un valore come testo | Nuova (da TypeScript) |
@@ -465,9 +488,10 @@ dipendenze da sistema operativo o terminale.
   2), raccolta completa di esempi tematici e *Cosmicomiche* (Tappa 5), plugin VS Code (Tappa 6),
   sostituzione del sito web (Tappa 7), calcolo simbolico (`algebra` della versione Groovy 2015) e
   sistema di moduli/import multi-file (che verrà valutato solo se necessario in tappe future).
-- **Operatori logici simbolici (`&&`, `||`, `!`)**: si mantengono i simboli universali già presenti
-  in TypeScript e in `calvino.pdf` (cap. 2.4) anziché riservare le parole `e`/`o`, così da lasciare
-  libere le lettere singole `e` ed `o` come nomi di variabili negli esercizi di matematica e fisica.
+- **Operatori logici in italiano (`e`, `o`, `non`)**: Calvino usa esclusivamente le parole chiave
+  riservate `e`, `o` e `non` per AND, OR e NOT, a vantaggio della leggibilità per i principianti.
+  Se un utente scrive `&&`, `||` o `!` per abitudine da JavaScript/TypeScript, l'interprete emette
+  un errore didattico che suggerisce `e`, `o` o `non`.
 - **Uguaglianza stretta su `==` e `!=`**: per chiarezza didattica (Principio IV), `==` e `!=`
   confrontano valore e tipo senza coercizioni implicite. Se un utente scrive `===` o `!==` per
   abitudine da JavaScript/TypeScript, l'interprete emette un errore chiaro che suggerisce `==` o
@@ -477,10 +501,12 @@ dipendenze da sistema operativo o terminale.
   Accessi a proprietà inesistenti o indici fuori intervallo generano un errore esplicito invece di
   propagare `undefined`.
 - **Caricamento file nella console (`/carica` e `/esegui`)**: `/carica <file>` legge il file,
-  verifica sintassi/tipi e lo prepara come file attivo; `/esegui` esegue il file attivo (o il
-  percorso passato come argomento) nella sessione corrente. La lettura dal disco avviene nella CLI,
-  che passa il testo sorgente al nucleo puro (garantendo che nella Tappa 2 la console web possa
-  fornire lo stesso testo sorgente letto dal selettore file del browser).
+  verifica sintassi/tipi e memorizza il percorso come file attivo; `/esegui` rilegge sempre il file
+  dal disco (o il percorso passato come argomento), azzera lo stato precedente della sessione prima
+  di eseguirlo e lascia nella console le nuove definizioni (con rollback allo stato precedente in
+  caso di errore). La lettura dal disco avviene nella CLI, che passa il testo sorgente al nucleo
+  puro (garantendo che nella Tappa 2 la console web possa fornire il testo sorgente letto dal
+  selettore file del browser).
 - **Protezione da cicli/ricorsioni infinite**: il nucleo prevede un limite configurabile di
   profondità di ricorsione (e opzionalmente di passi di esecuzione) così che nella Tappa 2 un ciclo
   infinito non blocchi irrimediabilmente la scheda del browser.
