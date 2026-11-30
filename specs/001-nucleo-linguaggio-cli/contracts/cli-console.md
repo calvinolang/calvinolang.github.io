@@ -65,7 +65,7 @@ I comandi della console iniziano sempre con `/` sulla prima riga di input (dopo 
 | Comando | Argomenti | Comportamento |
 |---|---|---|
 | `/aiuto` | Nessuno | Mostra l'elenco di tutti i comandi `/` e brevi esempi di uso in italiano |
-| `/carica <percorso>` | Percorso file obbligatorio | Legge il file dal disco, chiama `sessione.verifica(...)` (o verifica sintassi/tipi di base) e memorizza il file come file attivo. Se manca `<percorso>` o il file non esiste, mostra errore chiaro in italiano |
+| `/carica <percorso>` | Percorso file obbligatorio | Legge il file dal disco e chiama la funzione isolata `verifica(sorgente, percorso)` (indipendente dallo stato corrente della sessione). Se valido, imposta il file come file attivo in `StatoConsole` mostrando percorso e numero di righe; se manca `<percorso>`, il file non esiste o presenta errori di analisi, mostra la diagnostica formattata lasciando intatti stato della sessione ed eventuale file attivo precedente |
 | `/esegui [percorso]` | Percorso opzionale | Se `<percorso>` è presente, aggiorna il file attivo; rilegge sempre dal disco il file attivo (o quello indicato) ed esegue `sessione.eseguiFile(...)` azzerando lo stato precedente prima di popolare la sessione con le nuove definizioni (in caso di errore mantiene intatto lo stato precedente). Se nessun file è stato caricato, informa l'utente e suggerisce `/carica <file>` o `/esegui <file>` |
 | `/pulisci` | Nessuno | Pulisce lo schermo del terminale (se TTY) mantenendo intatte tutte le variabili, funzioni e il file caricato |
 | `/azzera` | Nessuno | Invoca `sessione.azzera()`, dimentica il file attivo e conferma in italiano che la sessione è stata azzerata |

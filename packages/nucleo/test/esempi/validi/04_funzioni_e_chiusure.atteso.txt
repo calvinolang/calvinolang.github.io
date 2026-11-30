@@ -1,0 +1,4 @@
+fibonacci(7): 13
+cubo(3): 27
+applicaDueVolte: 12
+chiusura: 15

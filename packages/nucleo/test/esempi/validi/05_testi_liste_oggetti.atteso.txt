@@ -1,0 +1,12 @@
+IMPARA A PROGRAMMARE
+impara 9 vero
+coso e cosso amor
+uno | due | tre
+originale: [8, 2, 5, 1]
+ordinati: [1, 2, 5, 8]
+invertiti: [1, 5, 2, 8]
+filtrati: [20, 50, 80] somma: 150
+trova: 5 fetta: [2, 5]
+["materia", "ore"] ["matematica", 4]
+gestito: avviso controllato
+chiusura pulita

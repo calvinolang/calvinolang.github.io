@@ -1,0 +1,20 @@
+# Dipendenze e build Node.js / TypeScript
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Log e variabili di ambiente
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# File temporanei ed editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

@@ -1,0 +1,9 @@
+{
+  "codice": "ESE005",
+  "categoria": "Errore di esecuzione",
+  "riga": 1,
+  "colonna": 1,
+  "messaggioContiene": "ciclo infinito",
+  "suggerimentoContiene": "condizione del ciclo",
+  "maxPassiEsecuzione": 500
+}

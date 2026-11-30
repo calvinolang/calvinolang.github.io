@@ -1,0 +1,35 @@
+// Cicli mentre, per classico, per ... di, per ... in, interrompi e continua
+variabile conto = 0
+variabile sommaMentre = 0
+mentre (conto < 5) {
+  conto += 1
+  se (conto == 3) { continua }
+  sommaMentre += conto
+}
+stampa("mentre:", sommaMentre)
+
+variabile sommaPer = 0
+per (variabile i = 1; i <= 10; i += 1) {
+  se (i > 4) { interrompi }
+  sommaPer += i
+}
+stampa("per classico:", sommaPer)
+
+variabile quadrati: Lista<numero> = []
+per (costante n di intervallo(1, 4)) {
+  quadrati.aggiungi(n * n)
+}
+stampa("quadrati:", quadrati)
+
+variabile lettere = ""
+per (costante ch di "ciao") {
+  lettere += ch + "-"
+}
+stampa("lettere:", lettere)
+
+costante configurazione = { tema: "chiaro", lingua: "it" }
+variabile elencoChiavi: Lista<testo> = []
+per (costante k in configurazione) {
+  elencoChiavi.aggiungi(k)
+}
+stampa("chiavi:", elencoChiavi)

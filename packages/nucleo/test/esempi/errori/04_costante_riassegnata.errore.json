@@ -1,0 +1,8 @@
+{
+  "codice": "TIP002",
+  "categoria": "Errore di tipo",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "costante",
+  "suggerimentoContiene": "variabile"
+}

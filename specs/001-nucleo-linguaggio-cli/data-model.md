@@ -11,9 +11,19 @@ validazione e le transizioni di stato del nucleo `@calvino/nucleo` e della sessi
 
 ## 1. Posizione nel sorgente e Token
 
-### `Posizione` e `IntervalloSorgente`
+### `Posizione`
 
-Tracciano con precisione la collocazione di ogni token, nodo AST ed errore.
+Rappresenta un punto esatto nel sorgente (usato internamente dal lexer e dal parser).
+
+| Campo | Tipo | Vincoli / Descrizione |
+|---|---|---|
+| `riga` | `number` | Intero `>= 1` (base 1, come mostrato all'utente) |
+| `colonna` | `number` | Intero `>= 1` (base 1, in unità di caratteri visibili sulla riga) |
+| `offset` | `number` | Intero `>= 0` (indice carattere nel testo sorgente) |
+
+### `IntervalloSorgente`
+
+Estende `Posizione` tracciando l'estensione e l'origine di ogni token, nodo AST ed errore.
 
 | Campo | Tipo | Vincoli / Descrizione |
 |---|---|---|
@@ -62,27 +72,27 @@ Ogni nodo AST possiede un campo `tipoNodo` (discriminatore) e `intervallo: Inter
 
 | Nodo | Campi principali | Note / Regole |
 |---|---|---|
-| `DichiarazioneVariabile` | `mutabile: boolean` (`costante` vs `variabile`), `nome`, `tipoAnnotato?`, `inizializzatore?` | Se `mutabile == false` (`costante`), `inizializzatore` è obbligatorio |
+| `DichiarazioneVariabile` | `mutabile: boolean` (`costante` vs `variabile`), `nome`, `tipoAnnotato?`, `inizializzatore?` | Se `mutabile == false` (`costante`), `inizializzatore` è obbligatorio; se `mutabile == true` e `inizializzatore` è omesso, `tipoAnnotato` è obbligatorio e leggere prima dell'assegnazione genera errore |
 | `DichiarazioneFunzione` | `nome`, `parametri: Parametro[]`, `tipoRitorno?`, `corpo: Blocco` | Supporta ricorsione e funzioni annidate |
 | `DichiarazioneTipo` | `nome`, `definizione: NodoTipo` | Alias di tipo (`tipo Punto = { x: numero, y: numero }`) |
 | `Blocco` | `istruzioni: NodoIstruzione[]` | Introduce un nuovo ambito lessicale |
 | `IstruzioneEspressione` | `espressione: NodoEspressione` | Espressione valutata come istruzione |
 | `IstruzioneSe` | `condizione`, `ramoVero: Blocco`, `ramoFalso?: Blocco \| IstruzioneSe` | Copre `se`, `altrimenti se`, `altrimenti` |
-| `IstruzioneScegli` | `discriminante`, `casi: { valore: NodoEspressione; istruzioni: NodoIstruzione[] }[]`, `predefinito?: NodoIstruzione[]` | Selezione multipla `scegli` / `caso` / `predefinito` |
+| `IstruzioneScegli` | `discriminante`, `casi: { valore: NodoEspressione; istruzioni: NodoIstruzione[] }[]`, `predefinito?: NodoIstruzione[]` | Selezione multipla `scegli` / `caso` / `predefinito` (fall-through come TypeScript fino a `interrompi`) |
 | `IstruzioneMentre` | `condizione`, `corpo: Blocco` | Ciclo `mentre` |
 | `IstruzionePerClassico` | `inizializzazione?`, `condizione?`, `aggiornamento?`, `corpo: Blocco` | Ciclo `per (init; cond; agg)` |
 | `IstruzionePerIterazione` | `modalita: "di" \| "in"`, `mutabile: boolean`, `nomeVariabile`, `collezione`, `corpo: Blocco` | Cicli `per (costante x di lista)` e `per (costante k in oggetto)` |
 | `IstruzioneRitorna` | `valore?: NodoEspressione` | Valida solo dentro una funzione |
 | `IstruzioneInterrompi` | — | Valida solo dentro un ciclo o `scegli` |
 | `IstruzioneContinua` | — | Valida solo dentro un ciclo |
-| `IstruzioneProva` | `bloccoProva: Blocco`, `nomeErrore?`, `bloccoCattura?: Blocco`, `bloccoInfine?: Blocco` | Richiede almeno `cattura` o `infine` |
+| `IstruzioneProva` | `bloccoProva: Blocco`, `nomeErrore?`, `bloccoCattura?: Blocco`, `bloccoInfine?: Blocco` | Richiede almeno `cattura` o `infine`; `cattura` intercetta `lancia` ed errori di esecuzione (`nomeErrore` di tipo `qualsiasi`) |
 | `IstruzioneLancia` | `espressione: NodoEspressione` | Lancia un errore catturabile da `cattura` |
 
 ### Espressioni (`NodoEspressione`)
 
 | Nodo | Campi principali |
 |---|---|
-| `Letterale` | `valore: number \| string \| boolean \| null`, `tipoLetterale` |
+| `Letterale` | `valore: number \| string \| boolean \| null`, `tipoLetterale: "numero" \| "testo" \| "booleano" \| "nullo"` |
 | `TestoInterpolato` | `parti: (string \| NodoEspressione)[]` |
 | `Identificatore` | `nome: string` |
 | `ListaLetterale` | `elementi: NodoEspressione[]` |
@@ -122,10 +132,14 @@ Rappresentazione risolta usata dal controllore semantico (`tipi`):
   - Le unioni `A | B` accettano valori compatibili con almeno un membro della unione.
   - Le funzioni confrontano il numero di parametri richiesti, la compatibilità dei parametri e del
     tipo di ritorno.
-  - **Inferenza vincolante**: una `variabile` dichiarata senza annotazione esplicita (es.
-    `variabile x = 10`) fissa il proprio tipo al tipo inferito dall'inizializzatore (`numero`); le
-    riassegnazioni successive con tipi incompatibili (`x = "ciao"`) generano un errore di tipo. Per
-    accettare più tipi occorre un'annotazione esplicita (`numero | testo` o `qualsiasi`).
+  - **Inferenza vincolante e variabili non inizializzate**: una `variabile` dichiarata senza
+    annotazione esplicita (es. `variabile x = 10`) fissa il proprio tipo al tipo inferito
+    dall'inizializzatore (`numero`); le riassegnazioni successive con tipi incompatibili
+    (`x = "ciao"`) generano un errore di tipo. Per accettare più tipi occorre un'annotazione
+    esplicita (`numero | testo` o `qualsiasi`). Dichiarare `variabile x` senza né annotazione né
+    inizializzatore genera un errore di tipo; se è presente l'annotazione senza inizializzatore
+    (`variabile x: numero`), la variabile è marcata come non inizializzata e qualsiasi lettura
+    prima della prima assegnazione produce una `Diagnostica`.
   - Gli operatori aritmetici (`-`, `*`, `/`, `%`, `**`) richiedono `numero`; `+` accetta
     esclusivamente `(numero, numero)` oppure `(testo, testo)` (`testo + numero` genera errore di
     tipo con suggerimento di usare `` `${n}` ``, `inTesto(n)` o `stampa("...", n)` — FR-005).
@@ -158,14 +172,26 @@ Rappresentazione risolta usata dal controllore semantico (`tipi`):
   suggerimento della chiave più simile presente nell'oggetto.
 - **Non mutazione su trasformazioni di liste**: `.inverti()`, `.ordina(confronto?)`, `.mappa()`,
   `.filtra()` e `.fetta()` restituiscono sempre una nuova lista lasciando invariata l'originale; le
-  modifiche sul posto sono riservate a `.aggiungi()`, `.rimuoviUltimo()` e `lista[i] = ...`.
-- Profondità di chiamata > `maxProfonditaRicorsione` (default `500`) o passi di esecuzione >
-  `maxPassiEsecuzione` (opzionale, configurabile dall'ospite) → `Diagnostica` (`Errore di
-  esecuzione`) con spiegazione di probabile ricorsione o ciclo infinito.
+  modifiche sul posto sono riservate a `.aggiungi()`, `.rimuoviUltimo()` e `lista[i] = ...`. Senza
+  `confronto`, `.ordina()` ordina i `numero` in ordine numerico crescente e i `testo` in ordine
+  alfabetico (generando `Errore di esecuzione` su tipi misti o non ordinabili); `confronto(a, b)`
+  deve restituire un `numero` (`< 0`, `0`, `> 0`).
+- **Libreria standard (conversioni, `intervallo`, `testo`)**: `intervallo(inizio, fine, passo?)`
+  include l'estremo `fine` (`passo` predefinito `1` se `inizio <= fine`, `-1` altrimenti; `Errore
+  di esecuzione` per `passo == 0` o direzione incoerente); `testo.sostituisci(vecchio, nuovo)`
+  sostituisce tutte le occorrenze; `inNumero` e `inBooleano` generano `Errore di esecuzione` su
+  input non convertibili invece di restituire `NaN` o conversioni silenziose.
+- **Gestione errori in `prova`/`cattura`**: `cattura (e)` intercetta sia i valori lanciati con
+  `lancia` sia gli `Errore di esecuzione` (esposti come oggetto `{ messaggio, codice, riga,
+  colonna }`).
+- Profondità di chiamata > `OpzioniEsecuzione.maxProfonditaRicorsione` (default `500`) o passi di
+  esecuzione > `OpzioniEsecuzione.maxPassiEsecuzione` (default `1_000_000`, configurabile
+  dall'ospite) → `Diagnostica` (`Errore di esecuzione`) con spiegazione di probabile ricorsione o
+  ciclo infinito.
 
 ---
 
-## 5. Diagnostica e Risultato di Esecuzione
+## 5. Diagnostica, Opzioni e Risultato di Esecuzione
 
 ### `Diagnostica`
 
@@ -181,6 +207,21 @@ Rappresentazione risolta usata dal controllore semantico (`tipi`):
 | `messaggio` | `string` | Sì | Spiegazione chiara in italiano semplice (zero gergo inglese non tradotto) |
 | `suggerimento` | `string` | Sì | Indicazione pratica su come correggere |
 
+**Mappatura canonica `Prefisso codice → CategoriaErrore`**:
+- `LES*` → `"Errore lessicale"` (caratteri non validi, stringhe o commenti non chiusi)
+- `SIN*` e `OOP*` → `"Errore di sintassi"` (grammatica, `===`/`!==`, `&&`/`||`/`!`, parole OOP vietate)
+- `TIP*` → `"Errore di tipo"` (tipi incompatibili, `testo + numero`, inferenza `variabile`, nonché errori semantici statici come identificatore non dichiarato, riassegnazione `costante`, variabile letta prima dell'inizializzazione, `ritorna`/`interrompi`/`continua` fuori contesto)
+- `ESE*` → `"Errore di esecuzione"` (divisione/modulo per zero, `NaN`/`Infinity`, indici fuori limiti, proprietà inesistente, conversioni fallite, limiti ricorsione/passi, errori `lancia` non catturati)
+
+### `OpzioniEsecuzione`
+
+| Campo | Tipo | Obbligatorio | Vincoli / Descrizione |
+|---|---|---|---|
+| `origine` | `string` | No | Nome logico mostrato negli errori (default `"programma.calvino"` o `"console"`) |
+| `suStampa` | `(riga: string) => void` | No | Callback invocata in tempo reale ad ogni chiamata a `stampa(...)` |
+| `maxProfonditaRicorsione` | `number` | No | Intero `>= 1`, default `500` |
+| `maxPassiEsecuzione` | `number` | No | Intero `>= 1` (o `Infinity` per disabilitare), default `1_000_000` |
+
 ### `RisultatoEsecuzione`
 
 | Campo | Tipo | Descrizione |
@@ -193,13 +234,14 @@ Rappresentazione risolta usata dal controllore semantico (`tipi`):
 
 ---
 
-## 6. Ciclo di Vita della `SessioneCalvino` (Macchina a Stati)
+## 6. Ciclo di Vita della `SessioneCalvino` e dello `StatoConsole`
 
-La sessione interattiva mantiene in memoria:
-- `ambienteTipi`: mappa di simboli dichiarati (`nome -> { tipo, mutabile }`) e alias `tipo`;
-- `ambienteValori`: mappa dei valori correnti delle costanti, variabili e funzioni di primo livello;
-- `fileCaricato`: `{ percorso: string; sorgente: string; numeroRighe: number } | null` (gestito dal
-  coordinatore della console CLI/Web, mentre il nucleo riceve solo `origine` e `sorgente`).
+La `SessioneCalvino` (in `@calvino/nucleo`) mantiene in memoria:
+- `ambienteTipi`: mappa di simboli dichiarati (`nome -> { tipo, mutabile, inizializzata }`) e alias `tipo`;
+- `ambienteValori`: mappa dei valori correnti delle costanti, variabili e funzioni di primo livello.
+
+Lo `StatoConsole` (nel coordinatore della console CLI/Web, esterno al nucleo puro) mantiene:
+- `fileCaricato`: `{ percorso: string; sorgente: string; numeroRighe: number } | null` (il nucleo riceve solo `origine` e `sorgente`).
 
 ```text
 [Sessione Nuova]
@@ -208,7 +250,9 @@ La sessione interattiva mantiene in memoria:
    │
    ├── valuta(input con errore) ──► [Rollback Atomico] (stato precedente intatto, errori restituiti)
    │
-   ├── /carica <file> (valido) ───► [File Attivo Memorizzato] (verifica sintassi/tipi; non altera variabili in memoria)
+   ├── /carica <file> (valido) ───► [File Attivo Memorizzato] (verifica isolata sintassi/tipi; non altera variabili in memoria)
+   │
+   ├── /carica <file> (errore) ───► [Nessuna Modifica] (errori mostrati; stato sessione e file attivo precedente intatti)
    │
    ├── /esegui [file] (valido) ───► [Stato Sostituito] (rilegge da disco, esegue su ambiente pulito e aggiorna la sessione)
    │

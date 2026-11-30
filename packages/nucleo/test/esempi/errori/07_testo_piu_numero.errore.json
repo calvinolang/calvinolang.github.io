@@ -1,0 +1,8 @@
+{
+  "codice": "TIP005",
+  "categoria": "Errore di tipo",
+  "riga": 1,
+  "colonna": 16,
+  "messaggioContiene": "Non posso usare '+'",
+  "suggerimentoContiene": "inTesto(n)"
+}

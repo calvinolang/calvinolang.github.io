@@ -1,0 +1,8 @@
+{
+  "codice": "OOP001",
+  "categoria": "Errore di sintassi",
+  "riga": 1,
+  "colonna": 1,
+  "messaggioContiene": "non usa classi",
+  "suggerimentoContiene": "oggetti semplici"
+}

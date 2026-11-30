@@ -1,0 +1,8 @@
+{
+  "codice": "SIN005",
+  "categoria": "Errore di sintassi",
+  "riga": 1,
+  "colonna": 17,
+  "messaggioContiene": "===",
+  "suggerimentoContiene": "=="
+}

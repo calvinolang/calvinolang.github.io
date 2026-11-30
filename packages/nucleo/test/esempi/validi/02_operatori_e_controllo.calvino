@@ -1,0 +1,30 @@
+// Operatori aritmetici, confronto stretto, logici italiani, ternario, se e scegli
+costante a = 10
+costante b = 3
+stampa(a + b, a - b, a * b, a % b, 2 ** 4)
+
+stampa(5 == 5, 5 != 6, 5 == "5", 3 < 4 e non (4 < 3), falso o vero)
+
+costante voto = 8
+costante giudizio = voto >= 6 ? "promosso" : "riprova"
+stampa(giudizio)
+
+se (voto >= 9) {
+  stampa("ottimo")
+} altrimenti se (voto >= 7) {
+  stampa("buono")
+} altrimenti {
+  stampa("sufficiente")
+}
+
+costante giorno = 2
+scegli (giorno) {
+  caso 1:
+    stampa("lunedì")
+    interrompi
+  caso 2:
+    stampa("martedì")
+    interrompi
+  predefinito:
+    stampa("altro giorno")
+}

@@ -1,0 +1,8 @@
+{
+  "codice": "ESE002",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 14,
+  "messaggioContiene": "fuori dai limiti",
+  "suggerimentoContiene": "da 0 a 2"
+}

@@ -31,6 +31,9 @@ export type CategoriaErrore =
   | "Errore di sintassi"
   | "Errore di tipo"
   | "Errore di esecuzione";
+// Mappatura prefissi codice: LES* -> "Errore lessicale", SIN*/OOP* -> "Errore di sintassi",
+// TIP* (inclusi errori semantici di dichiarazione/mutabilità/contesto) -> "Errore di tipo",
+// ESE* -> "Errore di esecuzione".
 
 export interface Diagnostica {
   readonly codice: string;
@@ -51,7 +54,7 @@ export interface OpzioniEsecuzione {
   suStampa?: (riga: string) => void;
   /** Profondità massima dello stack di chiamate ricorsive (default: 500) */
   maxProfonditaRicorsione?: number;
-  /** Limite opzionale di passi di esecuzione (utile soprattutto nel browser) */
+  /** Limite di passi di esecuzione contro cicli infiniti (default: 1_000_000; Infinity per disabilitare) */
   maxPassiEsecuzione?: number;
 }
 

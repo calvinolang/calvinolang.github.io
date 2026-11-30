@@ -1,0 +1,8 @@
+{
+  "codice": "TIP007",
+  "categoria": "Errore di tipo",
+  "riga": 2,
+  "colonna": 8,
+  "messaggioContiene": "prima di aver ricevuto un valore",
+  "suggerimentoContiene": "Assegna un valore"
+}

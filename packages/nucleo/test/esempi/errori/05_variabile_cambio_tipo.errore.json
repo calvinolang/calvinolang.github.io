@@ -1,0 +1,8 @@
+{
+  "codice": "TIP004",
+  "categoria": "Errore di tipo",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "tipo 'testo'",
+  "suggerimentoContiene": "numero | testo"
+}

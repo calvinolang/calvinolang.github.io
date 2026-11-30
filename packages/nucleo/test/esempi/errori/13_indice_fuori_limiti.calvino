@@ -1,0 +1,2 @@
+costante lista = [1, 2, 3]
+stampa(lista[10])

@@ -1,0 +1,8 @@
+{
+  "codice": "SIN006",
+  "categoria": "Errore di sintassi",
+  "riga": 1,
+  "colonna": 20,
+  "messaggioContiene": "in italiano",
+  "suggerimentoContiene": "Usa 'e'"
+}

@@ -1,0 +1,8 @@
+{
+  "codice": "SIN001",
+  "categoria": "Errore di sintassi",
+  "riga": 2,
+  "colonna": 11,
+  "messaggioContiene": "Attesa ')'",
+  "suggerimentoContiene": "parentesi tonda"
+}

@@ -1,0 +1,6 @@
+// Libreria Matematica
+stampa(Matematica.radice(25), Matematica.potenza(3, 3), Matematica.assoluto(-12))
+stampa(Matematica.arrotonda(2.6), Matematica.pavimento(2.9), Matematica.soffitto(2.1))
+stampa(Matematica.minimo(4, 1, 9), Matematica.massimo(4, 1, 9))
+stampa(Matematica.divisioneIntera(23, 4))
+stampa(Matematica.PI > 3.14 e Matematica.E > 2.71)

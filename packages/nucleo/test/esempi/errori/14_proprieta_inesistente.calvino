@@ -1,0 +1,2 @@
+costante persona: qualsiasi = { nome: "Ada", eta: 20 }
+stampa(persona.nom)

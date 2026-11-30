@@ -1,0 +1,21 @@
+// Costanti, variabili, tipi opzionali, unioni, accenti italiani e conversioni
+tipo Identificativo = numero | testo
+tipo Studente = { nome: testo, età: numero, città: testo }
+
+costante piApprossimato: numero = 3.14
+variabile velocità = 12
+velocità += 8
+
+variabile etichetta: Identificativo = 101
+etichetta = "A-101"
+
+variabile punteggio: numero
+punteggio = 50
+
+costante alunna: Studente = { nome: "Lucia", età: 16, città: "Bologna" }
+costante assente: nullo = nullo
+
+stampa(`Studente: ${alunna.nome}, età ${alunna.età}, città ${alunna.città}`)
+stampa(piApprossimato, velocità, etichetta, punteggio, assente)
+stampa(inTesto(2026), inNumero("42") + 8, inBooleano("vero"), inBooleano(0))
+stampa(tipoDi velocità, tipoDi etichetta, tipoDi vero, tipoDi assente)

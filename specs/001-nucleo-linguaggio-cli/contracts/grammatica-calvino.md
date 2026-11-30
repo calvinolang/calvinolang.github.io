@@ -18,9 +18,9 @@ precedenze per il parser scritto a mano di `@calvino/nucleo`.
   - Multiriga: `/* ... */` (non annidato).
 - **Numeri**: interi (`0`, `42`) e decimali (`3.14`, `0.5`).
 - **Testi**:
-  - Virgolette doppie `"..."` e singole `'...'` con sequenze di escape `\n`, `\t`, `\r`, `\\`, `\"`,
+  - Virgolette doppie `"..."` e singole `'...'` (monoriga: un ritorno a capo non escapato produce errore lessicale di stringa non chiusa) con sequenze di escape `\n`, `\t`, `\r`, `\\`, `\"`,
     `\'`;
-  - Template interpolati `` `testo ${espressione} altro` `` con escape `` \` `` e `\$`.
+  - Template interpolati `` `testo ${espressione} altro` `` (supportano più righe) con escape `` \` `` e `\$`.
 - **Identificatori**: iniziano con lettera Unicode (comprese le accentate italiane) o `_`, seguiti da
   lettere Unicode, cifre `0-9` o `_`.
 

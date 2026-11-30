@@ -35,7 +35,7 @@ il codice nuovo vive in cartelle proprie senza alterare alcun file del sito attu
 **Dipendenze Principali**:
 - Runtime `@calvino/nucleo`: nessuna (`dependencies: {}`, solo libreria standard ES2022)
 - Runtime `@calvino/cli`: `@calvino/nucleo` + moduli nativi Node.js LTS (`node:readline`, `node:fs/promises`, `node:path`, `node:util`)
-- Sviluppo / Test (root): `typescript`, `vitest`, `@types/node` (vincolato solo a `@calvino/cli`, escluso dal `tsconfig.json` di `@calvino/nucleo`)
+- Sviluppo / Test (root): `typescript`, `vitest`, `@types/node` (vincolato a `@calvino/cli` e ai runner di test Vitest; escluso dal `tsconfig.json` di `@calvino/nucleo`, che compila esclusivamente `"include": ["src"]` con `"types": []`)
 
 **Archiviazione**: File locali `.calvino` letti esclusivamente da `@calvino/cli` su disco (nessun database; `@calvino/nucleo` opera esclusivamente su testo in memoria)
 
@@ -60,20 +60,20 @@ il codice nuovo vive in cartelle proprie senza alterare alcun file del sito attu
 
 ---
 
-## Controllo Costituzionale (Constitution Check)
+## Controllo Costituzionale (Verifica Costituzionale)
 
 *Verifica pre-ricerca e ri-verifica post-design rispetto a [constitution.md](../../.specify/memory/constitution.md) v1.0.0.*
 
 | Principio | Verifica Pre-Ricerca | Verifica Post-Design (Fase 1) | Evidenza nel Design |
 |---|---|---|---|
-| **I. Italiano Integrale e Diagnostica Didattica** | PASS | PASS | Tabella lessicale 100% italiana (inclusi operatori logici `e`, `o`, `non` con errore didattico su `&&`/`||`/`!`), libreria standard italiana, catalogo diagnostiche centralizzato con `(riga, colonna, rigaCodice, messaggio, suggerimento)` in [contracts/nucleo-api.md](contracts/nucleo-api.md) |
-| **II. Sottoinsieme Procedurale e Funzionale di TypeScript** | PASS | PASS | Grammatica EBNF in [contracts/grammatica-calvino.md](contracts/grammatica-calvino.md) copre costanti/variabili con inferenza di tipo vincolante, tipi opzionali, funzioni/chiusure e intercetta `class`/`classe`, `this`/`questo`, `new`/`nuovo`, `extends`/`estende`, `super` con errore didattico |
-| **III. Unico Nucleo dell'Interprete** | PASS | PASS | Monorepo con `@calvino/nucleo` isolato (`dependencies: {}`, `types: []`), condivisibile identico tra CLI, futura console web e futuro plugin VS Code |
-| **IV. Didattica Prima delle Prestazioni** | PASS | PASS | Interprete AST scritto a mano senza coercizioni implicite (`testo + numero` vietato con suggerimenti), `==` stretto, `.inverti()`/`.ordina()` non mutanti su liste, errori espliciti per divisione per zero e indici fuori limiti, niente `undefined` né `↳ nullo` su `stampa(...)` |
-| **V. Verifica Basata su Esempi e Messaggi di Errore** | PASS | PASS | Runner Vitest dedicato in `packages/nucleo/test/esempi/` che esegue tutti i `.calvino` validi (output atteso) e tutti i `.calvino` errati (riga, colonna, categoria, spiegazione, suggerimento) |
-| **VI. Rispetto del Diritto d'Autore (NON NEGOZIABILE)** | PASS | PASS | Zero brani, parafrasi o immagini di Italo Calvino in specifica, piano, contratti, codice o esempi di test |
-| **VII. Sostituzione Groovy e Continuità del Sito** | PASS | PASS | Zero riuso di `Calvino.groovy`; codice nuovo confinato in `packages/` + file di configurazione workspace; sito legacy e `calvino.zip` intatti |
-| **VIII. Artefatti Spec Kit in Italiano** | PASS | PASS | `spec.md`, `requirements.md`, `research.md`, `data-model.md`, `contracts/*.md`, `quickstart.md` e `plan.md` interamente redatti in italiano |
+| **I. Italiano Integrale e Diagnostica Didattica** | SUPERATO | SUPERATO | Tabella lessicale 100% italiana (inclusi operatori logici `e`, `o`, `non` con errore didattico su `&&`/`||`/`!`), libreria standard italiana, catalogo diagnostiche centralizzato con `(riga, colonna, rigaCodice, messaggio, suggerimento)` in [contracts/nucleo-api.md](contracts/nucleo-api.md) |
+| **II. Sottoinsieme Procedurale e Funzionale di TypeScript** | SUPERATO | SUPERATO | Grammatica EBNF in [contracts/grammatica-calvino.md](contracts/grammatica-calvino.md) copre costanti/variabili con inferenza di tipo vincolante, tipi opzionali, funzioni/chiusure e intercetta `class`/`classe`, `this`/`questo`, `new`/`nuovo`, `extends`/`estende`, `super` con errore didattico |
+| **III. Unico Nucleo dell'Interprete** | SUPERATO | SUPERATO | Monorepo con `@calvino/nucleo` isolato (`dependencies: {}`, `types: []`, `"include": ["src"]`), condivisibile identico tra CLI, futura console web e futuro plugin VS Code |
+| **IV. Didattica Prima delle Prestazioni** | SUPERATO | SUPERATO | Interprete AST scritto a mano senza coercizioni implicite (`testo + numero` vietato con suggerimenti), `==` stretto, `.inverti()`/`.ordina()` non mutanti su liste, errori espliciti per divisione per zero e indici fuori limiti, niente `undefined` né `↳ nullo` su `stampa(...)` |
+| **V. Verifica Basata su Esempi e Messaggi di Errore** | SUPERATO | SUPERATO | Runner Vitest dedicato in `packages/nucleo/test/esempi/` che esegue tutti i `.calvino` validi (output atteso) e tutti i `.calvino` errati (riga, colonna, categoria, spiegazione, suggerimento) |
+| **VI. Rispetto del Diritto d'Autore (NON NEGOZIABILE)** | SUPERATO | SUPERATO | Zero brani, parafrasi o immagini di Italo Calvino in specifica, piano, contratti, codice o esempi di test |
+| **VII. Sostituzione Groovy e Continuità del Sito** | SUPERATO | SUPERATO | Zero riuso di `Calvino.groovy`; codice nuovo confinato in `packages/` + file di configurazione workspace; sito legacy e `calvino.zip` intatti |
+| **VIII. Artefatti Spec Kit in Italiano** | SUPERATO | SUPERATO | `spec.md`, `requirements.md`, `research.md`, `data-model.md`, `contracts/*.md`, `quickstart.md`, `tasks.md` e `plan.md` interamente redatti in italiano |
 
 **Esito Gate**: TUTTI I CONTROLLI SUPERATI (nessuna violazione).
 
@@ -110,7 +110,7 @@ specs/001-nucleo-linguaggio-cli/
 └── packages/
     ├── nucleo/                       # @calvino/nucleo — ZERO dipendenze da Node.js (browser-safe)
     │   ├── package.json
-    │   ├── tsconfig.json             # "lib": ["ES2022"], "types": [] (niente @types/node)
+    │   ├── tsconfig.json             # "include": ["src"], "lib": ["ES2022"], "types": [] (niente @types/node)
     │   ├── src/
     │   │   ├── index.ts              # Facciata pubblica (contratto nucleo-api.md)
     │   │   ├── versione.ts           # Costante VERSIONE_CALVINO
@@ -151,7 +151,8 @@ specs/001-nucleo-linguaggio-cli/
         │   └── console.ts            # Console interattiva stile agy/claude-cli con multiriga e I/O iniettabile
         └── test/
             ├── cli.test.ts           # Test esecuzione file .calvino, codici uscita, --aiuto, --versione, errori I/O
-            └── console.test.ts       # Test sessione interattiva, comandi /, multiriga, rollback errori, NO_COLOR
+            ├── console.test.ts       # Test sessione interattiva, comandi /, multiriga, rollback errori, NO_COLOR
+            └── paritaNucleo.test.ts  # Verifica parità integrale di output e diagnostiche tra @calvino/nucleo isolato e @calvino/cli
 ```
 
 **Decisione sulla Struttura**: Il monorepo `packages/nucleo` + `packages/cli` rispecchia

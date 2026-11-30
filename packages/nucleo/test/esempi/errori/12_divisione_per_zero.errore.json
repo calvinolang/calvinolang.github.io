@@ -1,0 +1,8 @@
+{
+  "codice": "ESE001",
+  "categoria": "Errore di esecuzione",
+  "riga": 1,
+  "colonna": 14,
+  "messaggioContiene": "dividere per zero",
+  "suggerimentoContiene": "diverso da 0"
+}

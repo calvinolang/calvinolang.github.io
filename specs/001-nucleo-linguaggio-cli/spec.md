@@ -6,15 +6,15 @@
 **Riferimento Visione**: Tappa 1 di [docs/visione.md](../../docs/visione.md)
 **Input**: Descrizione utente: "Tappa 1 di docs/visione.md: il nucleo del linguaggio Calvino e l'interprete da riga di comando. Un principiante deve poter: scrivere un file .calvino con costanti e variabili, numeri, testi, booleani, liste, oggetti semplici, condizioni, cicli e funzioni (anche anonime e passate come valori), e stampare risultati; eseguirlo con `calvino programma.calvino`; aprire con `calvino` una console interattiva dall'aspetto simile ad agy o claude-cli: prompt, colori, comandi che iniziano con `/` (`/aiuto`, `/carica`, `/esegui`, `/esci`); ricevere errori in italiano con riga, colonna, spiegazione e suggerimento. Proponi la tabella completa delle parole chiave italiane. Dove ha senso, riprendi quelle della versione precedente (manuale calvino.pdf nella cartella). Fuori da questa tappa: grafica, agenti, console web, plugin VS Code, sito. Vincolo: il nucleo dovrà funzionare anche nel browser senza modifiche, perché la tappa 2 è la console web."
 
-## Clarifications
+## Chiarimenti
 
-### Session 2026-11-29
+### Sessione 2026-11-29
 
-- Q: Quando nella console interattiva l'utente esegue `/esegui` su un file `.calvino` (magari una seconda volta dopo averlo modificato nell'editor), come deve comportarsi la console rispetto al disco e allo stato della sessione? → A: `/esegui` rilegge sempre il file dal disco, azzera lo stato precedente della sessione ed esegue il file lasciandone le definizioni pronte nella console per i comandi successivi (in caso di errore mantiene lo stato precedente).
-- Q: Quando un utente dichiara una variabile senza annotazione di tipo esplicita (ad esempio `variabile x = 10`), può poi assegnarle un valore di tipo diverso come `x = "ciao"`? → A: No: il tipo viene inferito dal valore iniziale (`variabile x = 10` è di tipo `numero`), quindi `x = "ciao"` genera un errore di tipo; per accettare più tipi si annota esplicitamente (es. `variabile x: numero | testo = 10`).
-- Q: Quali operatori logici deve usare Calvino per AND, OR e NOT nelle espressioni booleane? → A: Solo le parole italiane `e`, `o`, `non` (che diventano parole chiave riservate); se l'utente scrive `&&`, `||` o `!` riceve un errore didattico che suggerisce `e`, `o`, `non`.
-- Q: Scrivere `"Punteggio: " + 10` (sommare un `testo` e un `numero` con `+`) deve funzionare convertendo il numero in testo oppure generare un errore di tipo? → A: Errore di tipo con suggerimento didattico: `+` somma solo `numero + numero` oppure concatena solo `testo + testo`; per mescolare tipi si usano `` `Punteggio: ${n}` ``, `inTesto(n)` oppure `stampa("Punteggio:", n)`.
-- Q: I metodi su liste `.inverti()` e `.ordina(confronto?)` devono restituire una nuova lista lasciando invariata quella originale, oppure modificare la lista originale sul posto? → A: Restituiscono sempre una nuova lista senza modificare l'originale (coerente con `.mappa()`, `.filtra()`, `.fetta()`).
+- D: Quando nella console interattiva l'utente esegue `/esegui` su un file `.calvino` (magari una seconda volta dopo averlo modificato nell'editor), come deve comportarsi la console rispetto al disco e allo stato della sessione? → R: `/esegui` rilegge sempre il file dal disco, azzera lo stato precedente della sessione ed esegue il file lasciandone le definizioni pronte nella console per i comandi successivi (in caso di errore mantiene lo stato precedente).
+- D: Quando un utente dichiara una variabile senza annotazione di tipo esplicita (ad esempio `variabile x = 10`), può poi assegnarle un valore di tipo diverso come `x = "ciao"`? → R: No: il tipo viene inferito dal valore iniziale (`variabile x = 10` è di tipo `numero`), quindi `x = "ciao"` genera un errore di tipo; per accettare più tipi si annota esplicitamente (es. `variabile x: numero | testo = 10`).
+- D: Quali operatori logici deve usare Calvino per AND, OR e NOT nelle espressioni booleane? → R: Solo le parole italiane `e`, `o`, `non` (che diventano parole chiave riservate); se l'utente scrive `&&`, `||` o `!` riceve un errore didattico che suggerisce `e`, `o`, `non`.
+- D: Scrivere `"Punteggio: " + 10` (sommare un `testo` e un `numero` con `+`) deve funzionare convertendo il numero in testo oppure generare un errore di tipo? → R: Errore di tipo con suggerimento didattico: `+` somma solo `numero + numero` oppure concatena solo `testo + testo`; per mescolare tipi si usano `` `Punteggio: ${n}` ``, `inTesto(n)` oppure `stampa("Punteggio:", n)`.
+- D: I metodi su liste `.inverti()` e `.ordina(confronto?)` devono restituire una nuova lista lasciando invariata quella originale, oppure modificare la lista originale sul posto? → R: Restituiscono sempre una nuova lista senza modificare l'originale (coerente con `.mappa()`, `.filtra()`, `.fetta()`).
 
 ## Scenari Utente e Verifica *(obbligatorio)*
 
@@ -180,9 +180,10 @@ dipendenze da sistema operativo o terminale.
 - **Caratteri accentati italiani**: identificatori con lettere accentate (es. `età`, `città`,
   `piùGrande`, come già mostrato in `calvino.pdf` p. 41 con `età`) e testi Unicode/UTF-8 sono
   pienamente supportati.
-- **Ricorsione infinita o cicli infiniti**: superata una soglia di sicurezza della profondità di
-  ricorsione (o in caso di interruzione da tastiera `Ctrl+C` nella CLI), l'esecuzione si arresta in
-  modo pulito con un messaggio didattico in italiano invece di andare in crash.
+- **Ricorsione infinita o cicli infiniti**: superata la soglia predefinita di profondità di
+  ricorsione (`500` chiamate) o il limite predefinito di passi di esecuzione (`1.000.000` passi,
+  entrambi configurabili dall'ambiente ospite), l'esecuzione si arresta in modo pulito con una
+  diagnostica didattica in italiano invece di bloccarsi o andare in crash.
 - **Divisione per zero e risultati non numerici (`NaN`/`Infinity`)**: `10 / 0` e `10 % 0` producono
   un errore a tempo di esecuzione chiaro in italiano con riga, colonna e suggerimento, evitando
   valori silenziosi come `Infinity` o `NaN` che confondono i principianti.
@@ -211,7 +212,9 @@ dipendenze da sistema operativo o terminale.
 
 - **FR-001**: Il nucleo DEVE analizzare ed eseguire programmi Calvino contenenti:
   - dichiarazioni di costanti (`costante`) e variabili (`variabile`), con inizializzazione
-    obbligatoria per le costanti;
+    obbligatoria per le costanti; una `variabile` dichiarata senza valore iniziale è ammessa solo
+    con annotazione di tipo esplicita (es. `variabile totale: numero`) e qualsiasi lettura prima
+    della prima assegnazione DEVE produrre una diagnostica chiara in italiano;
   - tipi di dato primitivi e composti: `numero` (interi e decimali), `testo` (virgolette doppie `"..."`,
     singole `'...'` e stringhe interpolate `` `...${espressione}...` ``), `booleano` (`vero`,
     `falso`), `nullo`, liste (`[a, b, c]`) e oggetti semplici (`{ chiave: valore }`);
@@ -221,21 +224,26 @@ dipendenze da sistema operativo o terminale.
     seVero : seFalso`);
   - commenti su singola riga (`// ...`) e multiriga (`/* ... */`);
   - istruzioni di controllo del flusso: `se` / `altrimenti se` / `altrimenti`, `scegli` / `caso` /
-    `predefinito`, `mentre`, `per` (forma classica con inizializzazione/condizione/aggiornamento,
+    `predefinito` (con semantica analoga a TypeScript: passaggio al caso successivo se `interrompi`
+    è omesso), `mentre`, `per` (forma classica con inizializzazione/condizione/aggiornamento,
     forma `per (costante x di collezione)` e forma `per (costante k in oggetto)`), `interrompi`,
     `continua`;
   - funzioni nominate (`funzione nome(...) { ... }`), funzioni anonime (`funzione (...) { ... }` e
     funzioni freccia `(a, b) => ...` / `(a, b) => { ... }`), `ritorna`, ricorsione, scoping
     lessicale con chiusure (closure) e funzioni di prima classe (assegnabili a variabili, passabili
     come argomenti e restituibili da altre funzioni);
-  - gestione strutturata degli errori con `prova` / `cattura` / `infine` / `lancia`.
+  - gestione strutturata degli errori con `prova` / `cattura` / `infine` / `lancia`: `cattura (e)`
+    intercetta sia i valori lanciati con `lancia` sia gli errori a tempo di esecuzione (esposti
+    come oggetto `{ messaggio, codice, riga, colonna }`), assegnando al parametro `e` il tipo
+    `qualsiasi`.
 - **FR-002**: Il nucleo DEVE supportare annotazioni di tipo opzionali in stile TypeScript con parole
   italiane (`numero`, `testo`, `booleano`, `vuoto`, `nullo`, `qualsiasi`, `Lista<T>`, `T[]`, tipi
   oggetto `{ campo: T }`, tipi funzione `(a: T) => R`, unioni `A | B` e alias con `tipo Nome = ...`).
   Quando le annotazioni sono omesse, il nucleo DEVE inferire il tipo dal valore iniziale e
   mantenerlo vincolante per le riassegnazioni successive (es. `variabile x = 10` inferisce `numero`,
   quindi `x = "ciao"` produce un errore di tipo; per ammettere più tipi occorre un'annotazione
-  esplicita come `numero | testo` o `qualsiasi`).
+  esplicita come `numero | testo` o `qualsiasi`; dichiarare `variabile x` senza né annotazione né
+  valore iniziale produce un errore di tipo/sintassi didattico).
 - **FR-003**: Il nucleo DEVE verificare la coerenza dei tipi e delle dichiarazioni (es. utilizzo di
   identificatori non dichiarati, riassegnazione di `costante`, incompatibilità di tipo nelle
   annotazioni, nelle chiamate di funzione o negli operatori come `numero + booleano`) prima di
@@ -260,13 +268,20 @@ dipendenze da sistema operativo o terminale.
   formattato in italiano (`vero`, `falso`, `nullo`, liste e oggetti leggibili) verso il canale di
   output astratto dell'ambiente ospite.
 - **FR-008**: Il nucleo DEVE fornire funzioni di conversione e utilità di base interamente in
-  italiano: `inTesto(valore)`, `inNumero(valore)`, `inBooleano(valore)`, `chiavi(oggetto)`,
-  `valori(oggetto)` e `intervallo(inizio, fine, passo?)`, oltre all'operatore `tipoDi valore` che
+  italiano: `inTesto(valore)`, `inNumero(valore)` (converte numeri, testi numerici validi e booleani
+  `1`/`0`, generando `Errore di esecuzione` per testi non numerici o tipi non convertibili),
+  `inBooleano(valore)` (accetta `booleano`, `numero` con `0` → `falso` e diverso da `0` → `vero`,
+  `testo` `"vero"`/`"falso"` e `nullo` → `falso`, generando `Errore di esecuzione` su altri testi o
+  tipi), `chiavi(oggetto)`, `valori(oggetto)` e `intervallo(inizio, fine, passo?)` (estremo `fine`
+  **incluso** in continuità con `a..b` del manuale storico, `passo` predefinito `1` se
+  `inizio <= fine` o `-1` se `inizio > fine`, con `Errore di esecuzione` se `passo == 0` o se il
+  segno di `passo` è incoerente con la direzione), oltre all'operatore `tipoDi valore` che
   restituisce il nome italiano del tipo (`"numero"`, `"testo"`, `"booleano"`, `"nullo"`, `"lista"`,
   `"oggetto"`, `"funzione"`).
 - **FR-009**: Il nucleo DEVE fornire operazioni in italiano sui valori di tipo `testo`:
   `.lunghezza`, `.maiuscolo()`, `.minuscolo()`, `.sottotesto(inizio, fine?)`,
-  `.posizioneDi(cercato)`, `.sostituisci(vecchio, nuovo)`, `.inverti()`, `.dividi(separatore)`,
+  `.posizioneDi(cercato)`, `.sostituisci(vecchio, nuovo)` (sostituisce **tutte** le occorrenze di
+  `vecchio`, in continuità con `.replaceAll`), `.inverti()`, `.dividi(separatore)`,
   `.contiene(sottotesto)`, `.pulisci()` e accesso per indice `testo[i]` (base 0).
 - **FR-010**: Il nucleo DEVE fornire operazioni in italiano sui valori di tipo lista:
   `.lunghezza`, `.aggiungi(elemento)`, `.rimuoviUltimo()`, `.mappa(fn)`, `.filtra(fn)`,
@@ -275,7 +290,9 @@ dipendenze da sistema operativo o terminale.
   indice `lista[i]` (base 0). I metodi `.inverti()` e `.ordina(confronto?)` DEVONO restituire una
   nuova lista lasciando invariata la lista originale (in coerenza con `.mappa()`, `.filtra()` e
   `.fetta()`); le modifiche sul posto sono riservate a `.aggiungi()`, `.rimuoviUltimo()` e
-  `lista[i] = ...`.
+  `lista[i] = ...`. Senza `confronto`, `.ordina()` ordina i `numero` in ordine numerico crescente e
+  i `testo` in ordine alfabetico (generando `Errore di esecuzione` su tipi misti o non ordinabili);
+  con `confronto(a, b)`, usa una funzione che restituisce un `numero` (`< 0`, `0`, `> 0`).
 - **FR-011**: Il nucleo DEVE fornire un oggetto `Matematica` con costanti e funzioni matematiche
   essenziali in italiano (`PI`, `E`, `radice`, `potenza`, `assoluto`, `arrotonda`, `pavimento`,
   `soffitto`, `minimo`, `massimo`, `seno`, `coseno`, `tangente`, `logaritmo`, `casuale`,
@@ -314,9 +331,11 @@ dipendenze da sistema operativo o terminale.
   - cronologia navigabile dei comandi inseriti nella sessione (frecce su/giù).
 - **FR-017**: La console interattiva DEVE supportare i comandi con prefisso `/`:
   - `/aiuto`: mostra l'elenco completo dei comandi `/` e una sintesi d'uso in italiano;
-  - `/carica <percorso>`: carica in memoria il file `.calvino` indicato, ne verifica la validità di
-    lettura e lo imposta come file corrente della sessione (mostrando un messaggio di conferma con
-    percorso e numero di righe);
+  - `/carica <percorso>`: legge dal disco il file `.calvino` indicato, ne verifica lessico,
+    sintassi e tipi in isolamento (senza interferire con le definizioni già presenti nella sessione)
+    e, se valido, lo imposta come file corrente della sessione mostrando un messaggio di conferma
+    con percorso e numero di righe; in caso di errore di lettura o di analisi mostra le diagnostiche
+    formattate senza alterare lo stato della sessione né l'eventuale file attivo precedente;
   - `/esegui [percorso]`: rilegge sempre dal disco il file `.calvino` indicato (aggiornando il file
     attivo) oppure, se omesso, rilegge dal disco il file attivo caricato con `/carica`; azzera lo
     stato precedente della sessione ed esegue il file lasciando nella console tutte le definizioni
@@ -475,7 +494,7 @@ dipendenze da sistema operativo o terminale.
   caso di input errato.
 - **SC-005**: I programmi di test di dimensione didattica tipica (fino a 200 righe) vengono
   verificati ed eseguiti con percezione istantanea dall'utente (sotto 1 secondo dalla riga di
-  comando e risposta immediata nella console interattiva).
+  comando e sotto 100 ms per singolo comando interattivo nella console).
 - **SC-006**: Il 100% della suite di test del linguaggio e delle diagnostiche supera l'esecuzione
   direttamente sul nucleo isolato (privo di accesso a disco e terminale), dimostrando la pronta
   riutilizzabilità nella console web della Tappa 2 senza modifiche al nucleo.
@@ -500,13 +519,27 @@ dipendenze da sistema operativo o terminale.
   assenza esplicita e `vuoto` come tipo di ritorno delle funzioni che non restituiscono un valore.
   Accessi a proprietà inesistenti o indici fuori intervallo generano un errore esplicito invece di
   propagare `undefined`.
-- **Caricamento file nella console (`/carica` e `/esegui`)**: `/carica <file>` legge il file,
-  verifica sintassi/tipi e memorizza il percorso come file attivo; `/esegui` rilegge sempre il file
-  dal disco (o il percorso passato come argomento), azzera lo stato precedente della sessione prima
-  di eseguirlo e lascia nella console le nuove definizioni (con rollback allo stato precedente in
-  caso di errore). La lettura dal disco avviene nella CLI, che passa il testo sorgente al nucleo
-  puro (garantendo che nella Tappa 2 la console web possa fornire il testo sorgente letto dal
-  selettore file del browser).
-- **Protezione da cicli/ricorsioni infinite**: il nucleo prevede un limite configurabile di
-  profondità di ricorsione (e opzionalmente di passi di esecuzione) così che nella Tappa 2 un ciclo
-  infinito non blocchi irrimediabilmente la scheda del browser.
+- **Confine di I/O per `/carica` e `/esegui`**: la semantica normativa è definita in `FR-017`; la
+  lettura dal disco avviene esclusivamente nella CLI, che passa percorso e testo sorgente al nucleo
+  puro (così che nella Tappa 2 la console web possa fornire il testo sorgente letto dal selettore
+  file del browser).
+- **Protezione da cicli/ricorsioni infinite**: il nucleo impone limiti predefiniti di sicurezza sia
+  alla profondità di ricorsione (`500` chiamate) sia ai passi di esecuzione (`1.000.000` passi),
+  entrambi configurabili dall'ambiente ospite, così che sia nella CLI sia nella futura console web
+  (Tappa 2) un ciclo o una ricorsione infinita si arrestino in modo pulito con una diagnostica in
+  italiano.
+
+## Verifica di Conformità Costituzionale
+
+Verifica esplicita della presente specifica rispetto alla [Costituzione](../../.specify/memory/constitution.md) (v1.0.0):
+
+| Principio | Esito | Evidenza nella Specifica |
+|---|---|---|
+| **I. Italiano Integrale e Diagnostica Didattica** | CONFORME | Tabella lessicale 100% italiana (incl. `e`/`o`/`non`), libreria standard italiana (`FR-007`–`FR-011`), diagnostica strutturata `(riga, colonna, spiegazione, suggerimento)` senza inglese tecnico (`FR-012`–`FR-014`, `SC-003`) |
+| **II. Sottoinsieme Procedurale e Funzionale di TypeScript** | CONFORME | Costrutti procedurali/funzionali con tipi opzionali e inferenza vincolante (`FR-001`–`FR-003`); esclusione esplicita di `class`/`classe`, `this`/`questo`, `new`/`nuovo`, ereditarietà con errore didattico (`FR-004`) |
+| **III. Unico Nucleo dell'Interprete** | CONFORME | Isolamento totale del nucleo da filesystem, terminale e colori per riutilizzo identico in CLI e futura console web (`FR-019`, `SC-006`, Storia Utente 4) |
+| **IV. Didattica Prima delle Prestazioni** | CONFORME | Uguaglianza stretta `==`/`!=`, divieto coercizioni implicite (`testo + numero`), `.inverti()`/`.ordina()` non mutanti, assenza di `undefined` e `nullo` spurio in console (`FR-005`, `FR-010`, `FR-018`) |
+| **V. Verifica Basata su Esempi e Messaggi di Errore** | CONFORME | Copertura automatica al 100% di costrutti ed errori con programmi `.calvino` dedicati (`FR-021`, `SC-002`, `SC-003`) |
+| **VI. Rispetto del Diritto d'Autore (NON NEGOZIABILE)** | CONFORME | Zero brani, citazioni, parafrasi ravvicinate o immagini legate alle opere di Italo Calvino (`FR-020`, `SC-007`) |
+| **VII. Sostituzione Groovy e Continuità del Sito** | CONFORME | Nessun riuso di `Calvino.groovy`; conservazione integrale del sito legacy e di `calvino.zip` fino alla Tappa 7 (`FR-020`, `SC-007`) |
+| **VIII. Artefatti Spec Kit in Italiano** | CONFORME | Intera specifica, chiarimenti, requisiti e tabelle redatti in italiano |

@@ -1,0 +1,23 @@
+// Funzioni nominate, anonime, freccia, ricorsione, chiusure e ordine superiore
+funzione fibonacci(n: numero): numero {
+  se (n <= 1) { ritorna n }
+  ritorna fibonacci(n - 1) + fibonacci(n - 2)
+}
+
+costante cubo = funzione (x: numero): numero {
+  ritorna x * x * x
+}
+
+funzione applicaDueVolte(fn: (x: numero) => numero, valore: numero): numero {
+  ritorna fn(fn(valore))
+}
+
+funzione creaSommatore(delta: numero): (x: numero) => numero {
+  ritorna (x: numero): numero => x + delta
+}
+
+costante aggiungiCinque = creaSommatore(5)
+stampa("fibonacci(7):", fibonacci(7))
+stampa("cubo(3):", cubo(3))
+stampa("applicaDueVolte:", applicaDueVolte((x) => x * 2, 3))
+stampa("chiusura:", aggiungiCinque(10))

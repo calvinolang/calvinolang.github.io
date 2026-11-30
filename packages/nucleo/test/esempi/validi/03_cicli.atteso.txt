@@ -1,0 +1,5 @@
+mentre: 12
+per classico: 10
+quadrati: [1, 4, 9, 16]
+lettere: c-i-a-o-
+chiavi: ["tema", "lingua"]

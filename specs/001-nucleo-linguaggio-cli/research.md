@@ -146,7 +146,7 @@ forniti dall'utente.
 - **Decisione**: Definire un catalogatore centralizzato delle diagnostiche in `@calvino/nucleo` con
   codici interni e testi esclusivamente in italiano semplice. Ogni diagnostica trasporta:
   - `categoria` (`"Errore lessicale" | "Errore di sintassi" | "Errore di tipo" | "Errore di esecuzione"`);
-  - `posizione` (`riga`, `colonna`, `lunghezza`, `sorgente`);
+  - campi di posizione piatti: `origine`, `riga`, `colonna`, `lunghezza`;
   - `rigaCodice` (testo della riga interessata);
   - `messaggio` (cosa è successo);
   - `suggerimento` (come correggere).

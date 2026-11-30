@@ -1,0 +1,4 @@
+costante x = 5
+se (x > 2 {
+  stampa(x)
+}

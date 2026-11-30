@@ -1,0 +1,8 @@
+{
+  "codice": "LES001",
+  "categoria": "Errore lessicale",
+  "riga": 1,
+  "colonna": 18,
+  "messaggioContiene": "non è stato chiuso",
+  "suggerimentoContiene": "Aggiungi \""
+}

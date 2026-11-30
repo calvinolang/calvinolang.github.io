@@ -1,0 +1,9 @@
+{
+  "codice": "ESE004",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 11,
+  "messaggioContiene": "ricorsione infinita",
+  "suggerimentoContiene": "caso base",
+  "maxProfonditaRicorsione": 50
+}

@@ -1,0 +1,28 @@
+// Operazioni su testi, liste (non-mutazione inverti/ordina), oggetti e prova/cattura
+costante frase = "  impara a programmare  ".pulisci()
+stampa(frase.maiuscolo())
+stampa(frase.sottotesto(0, 6), frase.posizioneDi("prog"), frase.contiene("impara"))
+stampa("casa e cassa".sostituisci("a", "o"), "roma".inverti())
+stampa("uno,due,tre".dividi(",").unisci(" | "))
+
+costante numeri = [8, 2, 5, 1]
+costante ordinati = numeri.ordina()
+costante invertiti = numeri.inverti()
+stampa("originale:", numeri)
+stampa("ordinati:", ordinati)
+stampa("invertiti:", invertiti)
+
+costante filtrati = ordinati.filtra((x) => x >= 2).mappa((x) => x * 10)
+stampa("filtrati:", filtrati, "somma:", filtrati.riduci((a, b) => a + b, 0))
+stampa("trova:", ordinati.trova((x) => x > 4), "fetta:", ordinati.fetta(1, 3))
+
+costante scheda = { materia: "matematica", ore: 4 }
+stampa(chiavi(scheda), valori(scheda))
+
+prova {
+  lancia "avviso controllato"
+} cattura (err) {
+  stampa("gestito:", err)
+} infine {
+  stampa("chiusura pulita")
+}

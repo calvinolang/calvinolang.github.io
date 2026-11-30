@@ -1,0 +1,8 @@
+{
+  "codice": "LES002",
+  "categoria": "Errore lessicale",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "commento su più righe",
+  "suggerimentoContiene": "*/"
+}

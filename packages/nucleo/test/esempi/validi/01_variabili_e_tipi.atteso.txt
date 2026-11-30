@@ -1,0 +1,4 @@
+Studente: Lucia, età 16, città Bologna
+3.14 20 A-101 50 nullo
+2026 50 vero falso
+numero testo booleano nullo

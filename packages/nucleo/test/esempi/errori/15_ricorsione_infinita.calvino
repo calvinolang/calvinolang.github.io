@@ -1,0 +1,4 @@
+funzione conta(n: numero): numero {
+  ritorna conta(n + 1)
+}
+conta(0)

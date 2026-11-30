@@ -1,0 +1,8 @@
+{
+  "codice": "ESE003",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 8,
+  "messaggioContiene": "non esiste",
+  "suggerimentoContiene": ".nome"
+}
