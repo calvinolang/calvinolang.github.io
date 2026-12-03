@@ -79,4 +79,42 @@ prova {
     expect(ciclo.successo).toBe(false);
     expect(ciclo.errori[0]?.codice).toBe("ESE005");
   });
+
+  it("esegue il fall-through in scegli dall'ultimo caso abbinato senza interrompi fino a predefinito", () => {
+    const res = esegui(`
+funzione classifica(n: numero) {
+  variabile tracce: Lista<testo> = []
+  scegli (n) {
+    caso 1:
+      tracce.aggiungi("uno")
+    caso 2:
+      tracce.aggiungi("due")
+    predefinito:
+      tracce.aggiungi("altro")
+  }
+  ritorna tracce.unisci(",")
+}
+
+stampa(classifica(1))
+stampa(classifica(2))
+stampa(classifica(9))
+`);
+    expect(res.successo).toBe(true);
+    expect(res.stampe).toEqual(["uno,due,altro", "due,altro", "altro"]);
+  });
+
+  it("emette ESE003 con suggerimento su assegnazioni composte verso proprietà inesistenti di oggetti", () => {
+    for (const op of ["+=", "-=", "*=", "/="]) {
+      const res = esegui(`
+funzione aggiorna(ogg) {
+  ogg.punt ${op} 2
+}
+aggiorna({ punti: 10 })
+`);
+      expect(res.successo).toBe(false);
+      expect(res.errori[0]?.codice).toBe("ESE003");
+      expect(res.errori[0]?.categoria).toBe("Errore di esecuzione");
+      expect(res.errori[0]?.suggerimento).toContain(".punti");
+    }
+  });
 });

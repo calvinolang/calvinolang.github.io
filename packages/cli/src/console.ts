@@ -15,6 +15,7 @@ export interface OpzioniConsole {
   readonly errorOutput?: NodeJS.WritableStream;
   readonly colori?: boolean;
   readonly isTTY?: boolean;
+  readonly env?: NodeJS.ProcessEnv;
   readonly leggiFile?: (percorso: string) => Promise<string>;
   readonly opzioniNucleo?: OpzioniEsecuzione;
 }
@@ -26,7 +27,7 @@ export async function avviaConsole(opzioni: OpzioniConsole = {}): Promise<number
   const isTTY =
     opzioni.isTTY ??
     Boolean((output as NodeJS.WriteStream).isTTY && (input as NodeJS.ReadStream).isTTY);
-  const coloriAttivi = opzioni.colori ?? rilevaColoriAttivi(isTTY);
+  const coloriAttivi = opzioni.colori ?? rilevaColoriAttivi(isTTY, opzioni.env);
   const tema = creaTema(coloriAttivi);
   const leggiFile = opzioni.leggiFile ?? ((percorso: string) => readFile(percorso, "utf8"));
 

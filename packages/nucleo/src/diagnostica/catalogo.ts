@@ -39,7 +39,7 @@ export function erroreCarattereSconosciuto(
 ): Diagnostica {
   const suggerimento =
     carattere === "&"
-      ? "Per l'operatore logico AND in Calvino usa la parola chiave 'e'."
+      ? "Per combinare due condizioni che devono essere entrambe vere, in Calvino usa la parola chiave 'e'."
       : `Rimuovi o sostituisci il carattere '${carattere}', oppure racchiudilo tra virgolette se è un testo.`;
   return creaDiagnostica({
     codice: "LES003",

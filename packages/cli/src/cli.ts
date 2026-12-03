@@ -46,8 +46,9 @@ export async function eseguiCli(
       input: io.input,
       output,
       errorOutput,
-      colori: coloriAttivi,
+      colori: io.colori,
       isTTY: io.isTTY,
+      env: io.env,
       leggiFile,
       opzioniNucleo: io.opzioniNucleo,
     });

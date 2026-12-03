@@ -337,9 +337,18 @@ export function controllaProgramma(
           tipoRitornoAtteso,
           tipiRitornati: [],
         };
+        const cicliPrecedenti = profonditaCicli;
+        const scegliPrecedenti = profonditaScegli;
+        profonditaCicli = 0;
+        profonditaScegli = 0;
         stackFunzioni.push(ctx);
-        controllaListaIstruzioni(istr.corpo.istruzioni, ambCorpo);
-        stackFunzioni.pop();
+        try {
+          controllaListaIstruzioni(istr.corpo.istruzioni, ambCorpo);
+        } finally {
+          stackFunzioni.pop();
+          profonditaCicli = cicliPrecedenti;
+          profonditaScegli = scegliPrecedenti;
+        }
 
         // Se la funzione non aveva tipo di ritorno annotato, raffina la firma inferita
         if (!tipoRitornoAtteso && firmaRegistrata) {
@@ -802,13 +811,37 @@ export function controllaProgramma(
 
         // AccessoProprieta
         const tipoOgg = controllaEspressione(expr.bersaglio.oggetto, amb);
-        const tipoVal = controllaEspressione(expr.valore, amb);
         if (tipoOgg.genere === "oggetto") {
           const campo = tipoOgg.campi.get(expr.bersaglio.proprieta);
+          const tipoVal = controllaEspressione(expr.valore, amb, campo?.tipo);
           if (campo) {
             verificaAssegnazioneOperatore(campo.tipo, tipoVal, expr.operatore, expr.intervallo);
             return campo.tipo;
           }
+          return tipoVal;
+        }
+        const tipoVal = controllaEspressione(expr.valore, amb);
+        if (
+          !eQualsiasi(tipoOgg) &&
+          !(
+            tipoOgg.genere === "unione" &&
+            tipoOgg.membri.every((m) => eQualsiasi(m) || m.genere === "oggetto")
+          )
+        ) {
+          const suggerimento =
+            tipoOgg.genere === "lista"
+              ? "Le proprietà delle liste (come '.lunghezza') sono di sola lettura. Per modificare una lista usa '.aggiungi(...)', '.rimuoviUltimo()' o 'lista[i] = ...'."
+              : ePrimitivo(tipoOgg, "testo")
+                ? "I testi e le loro proprietà (come '.lunghezza') sono immutabili: crea un nuovo testo con i metodi disponibili."
+                : "Puoi assegnare proprietà con '.' solo su oggetti semplici (es. persona.nome = \"Ada\").";
+          errori.push(
+            erroreTipoIncompatibile(
+              `Non posso assegnare la proprietà '.${expr.bersaglio.proprieta}' su un valore di tipo '${formattaTipo(tipoOgg)}'.`,
+              suggerimento,
+              expr.bersaglio.intervallo,
+              sorgente,
+            ),
+          );
         }
         return tipoVal;
       }
@@ -851,7 +884,18 @@ export function controllaProgramma(
       }
 
       case "Chiamata": {
-        const tipoChiamato = controllaEspressione(expr.chiamato, amb);
+        let tipoRicevitore: TipoCalvino | undefined;
+        let tipoChiamato: TipoCalvino;
+        if (expr.chiamato.tipoNodo === "AccessoProprieta") {
+          tipoRicevitore = controllaEspressione(expr.chiamato.oggetto, amb);
+          tipoChiamato = risolviTipoProprieta(
+            tipoRicevitore,
+            expr.chiamato.proprieta,
+            expr.chiamato.intervallo,
+          );
+        } else {
+          tipoChiamato = controllaEspressione(expr.chiamato, amb);
+        }
         if (eQualsiasi(tipoChiamato)) {
           for (const arg of expr.argomenti) {
             controllaEspressione(arg, amb);
@@ -895,6 +939,7 @@ export function controllaProgramma(
           );
         }
 
+        const tipiArgomenti: TipoCalvino[] = [];
         for (let i = 0; i < expr.argomenti.length; i++) {
           const arg = expr.argomenti[i];
           const tipoParamAtteso =
@@ -902,6 +947,7 @@ export function controllaProgramma(
               ? tipoChiamato.parametri[i].tipo
               : tipoChiamato.variadico;
           const tipoArg = controllaEspressione(arg, amb, tipoParamAtteso);
+          tipiArgomenti.push(tipoArg);
           if (tipoParamAtteso && !eCompatibile(tipoArg, tipoParamAtteso)) {
             errori.push(
               erroreTipoIncompatibile(
@@ -914,28 +960,20 @@ export function controllaProgramma(
           }
         }
 
-        // Affina il tipo di ritorno per `.mappa(fn)` e `.riduci(fn, iniziale)`
+        // Affina il tipo di ritorno per `.mappa(fn)` e `.riduci(fn, iniziale)` sulle liste
         if (
           expr.chiamato.tipoNodo === "AccessoProprieta" &&
-          expr.chiamato.proprieta === "mappa" &&
-          expr.argomenti.length === 1
+          tipoRicevitore?.genere === "lista"
         ) {
-          const tipoCb = controllaEspressione(
-            expr.argomenti[0],
-            amb,
-            tipoChiamato.parametri[0]?.tipo,
-          );
-          if (tipoCb.genere === "funzione") {
-            return tipoLista(tipoCb.ritorno);
+          if (expr.chiamato.proprieta === "mappa" && tipiArgomenti.length === 1) {
+            const tipoCb = tipiArgomenti[0];
+            if (tipoCb.genere === "funzione") {
+              return tipoLista(tipoCb.ritorno);
+            }
           }
-        }
-        if (
-          expr.chiamato.tipoNodo === "AccessoProprieta" &&
-          expr.chiamato.proprieta === "riduci" &&
-          expr.argomenti.length === 2
-        ) {
-          const tipoInit = controllaEspressione(expr.argomenti[1], amb);
-          return tipoInit;
+          if (expr.chiamato.proprieta === "riduci" && tipiArgomenti.length === 2) {
+            return tipiArgomenti[1];
+          }
         }
 
         return tipoChiamato.ritorno;
@@ -965,35 +1003,48 @@ export function controllaProgramma(
       ? risolviTipo(expr.tipoRitorno, amb)
       : fnAttesa?.ritorno;
 
-    if (expr.corpo.tipoNodo === "Blocco") {
-      const ctx: ContestoFunzione = {
-        tipoRitornoAtteso: expr.tipoRitorno ? tipoRitornoAtteso : undefined,
-        tipiRitornati: [],
-      };
-      stackFunzioni.push(ctx);
-      controllaListaIstruzioni(expr.corpo.istruzioni, ambCorpo);
-      stackFunzioni.pop();
+    const cicliPrecedenti = profonditaCicli;
+    const scegliPrecedenti = profonditaScegli;
+    profonditaCicli = 0;
+    profonditaScegli = 0;
 
-      const ritorno = expr.tipoRitorno
-        ? tipoRitornoAtteso!
-        : ctx.tipiRitornati.length === 0
-          ? TIPO_VUOTO
-          : tipoUnione(ctx.tipiRitornati);
-      return tipoFunzione(parametri, ritorno);
-    }
+    try {
+      if (expr.corpo.tipoNodo === "Blocco") {
+        const ctx: ContestoFunzione = {
+          tipoRitornoAtteso: expr.tipoRitorno ? tipoRitornoAtteso : undefined,
+          tipiRitornati: [],
+        };
+        stackFunzioni.push(ctx);
+        try {
+          controllaListaIstruzioni(expr.corpo.istruzioni, ambCorpo);
+        } finally {
+          stackFunzioni.pop();
+        }
 
-    const tipoCorpo = controllaEspressione(expr.corpo, ambCorpo, tipoRitornoAtteso);
-    if (expr.tipoRitorno && tipoRitornoAtteso && !eCompatibile(tipoCorpo, tipoRitornoAtteso)) {
-      errori.push(
-        erroreTipoIncompatibile(
-          `La funzione freccia deve restituire '${formattaTipo(tipoRitornoAtteso)}', ma restituisce '${formattaTipo(tipoCorpo)}'.`,
-          `Restituisci un valore di tipo '${formattaTipo(tipoRitornoAtteso)}'.`,
-          expr.corpo.intervallo,
-          sorgente,
-        ),
-      );
+        const ritorno = expr.tipoRitorno
+          ? tipoRitornoAtteso!
+          : ctx.tipiRitornati.length === 0
+            ? TIPO_VUOTO
+            : tipoUnione(ctx.tipiRitornati);
+        return tipoFunzione(parametri, ritorno);
+      }
+
+      const tipoCorpo = controllaEspressione(expr.corpo, ambCorpo, tipoRitornoAtteso);
+      if (expr.tipoRitorno && tipoRitornoAtteso && !eCompatibile(tipoCorpo, tipoRitornoAtteso)) {
+        errori.push(
+          erroreTipoIncompatibile(
+            `La funzione freccia deve restituire '${formattaTipo(tipoRitornoAtteso)}', ma restituisce '${formattaTipo(tipoCorpo)}'.`,
+            `Restituisci un valore di tipo '${formattaTipo(tipoRitornoAtteso)}'.`,
+            expr.corpo.intervallo,
+            sorgente,
+          ),
+        );
+      }
+      return tipoFunzione(parametri, expr.tipoRitorno ? tipoRitornoAtteso! : tipoCorpo);
+    } finally {
+      profonditaCicli = cicliPrecedenti;
+      profonditaScegli = scegliPrecedenti;
     }
-    return tipoFunzione(parametri, expr.tipoRitorno ? tipoRitornoAtteso! : tipoCorpo);
   }
 
   function verificaAssegnazioneOperatore(

@@ -103,4 +103,27 @@ stampa(Matematica.seno(0), Matematica.coseno(0), Matematica.tangente(0), Matemat
       "0 1 0 0",
     ]);
   });
+
+  it("esegue .perOgni(fn) in ordine passando elemento e indice e restituendo vuoto (T049)", () => {
+    const res = esegui(`
+costante parole = ["uno", "due", "tre"]
+variabile accumulo: testo[] = []
+parole.perOgni((parola, indice) => {
+  accumulo.aggiungi(\`\${indice}-\${parola}\`)
+})
+variabile somma = 0
+[10, 20, 30].perOgni((n) => {
+  somma += n
+})
+stampa(accumulo.unisci(", "))
+stampa(somma)
+`);
+    expect(res.successo).toBe(true);
+    expect(res.stampe).toEqual(["0-uno, 1-due, 2-tre", "60"]);
+
+    const ritorno = esegui("[1, 2].perOgni((x) => { stampa(x) })");
+    expect(ritorno.successo).toBe(true);
+    expect(ritorno.haValore).toBe(false);
+    expect(ritorno.stampe).toEqual(["1", "2"]);
+  });
 });

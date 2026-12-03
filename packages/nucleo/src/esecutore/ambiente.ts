@@ -73,9 +73,10 @@ export class AmbienteValori {
 
   salvaSnapshot(): Map<string, VoceValore> {
     const snap = new Map<string, VoceValore>();
+    const visti = new WeakMap<object, ValoreCalvino>();
     for (const [nome, voce] of this.legami.entries()) {
       snap.set(nome, {
-        valore: clonaValoreSuperficiale(voce.valore),
+        valore: clonaValoreSuperficiale(voce.valore, visti),
         mutabile: voce.mutabile,
         inizializzata: voce.inizializzata,
         diSistema: voce.diSistema,
@@ -91,11 +92,11 @@ export class AmbienteValori {
     }
   }
 
-  clona(): AmbienteValori {
-    const copia = new AmbienteValori(this.genitore?.clona());
+  clona(visti = new WeakMap<object, ValoreCalvino>()): AmbienteValori {
+    const copia = new AmbienteValori(this.genitore?.clona(visti));
     for (const [nome, voce] of this.legami.entries()) {
       copia.legami.set(nome, {
-        valore: clonaValoreSuperficiale(voce.valore),
+        valore: clonaValoreSuperficiale(voce.valore, visti),
         mutabile: voce.mutabile,
         inizializzata: voce.inizializzata,
         diSistema: voce.diSistema,
@@ -107,20 +108,36 @@ export class AmbienteValori {
 
 function clonaValoreSuperficiale(
   valore: ValoreCalvino | undefined,
+  visti = new WeakMap<object, ValoreCalvino>(),
 ): ValoreCalvino | undefined {
   if (!valore) return undefined;
   if (valore.genere === "lista") {
-    return {
+    const giaVisto = visti.get(valore);
+    if (giaVisto) return giaVisto;
+    const elementiCopia: ValoreCalvino[] = [];
+    const copiaLista: ValoreCalvino = {
       genere: "lista",
-      elementi: valore.elementi.map((el) => clonaValoreSuperficiale(el)!),
+      elementi: elementiCopia,
     };
+    visti.set(valore, copiaLista);
+    for (const el of valore.elementi) {
+      elementiCopia.push(clonaValoreSuperficiale(el, visti)!);
+    }
+    return copiaLista;
   }
   if (valore.genere === "oggetto") {
-    const copia = new Map<string, ValoreCalvino>();
+    const giaVisto = visti.get(valore);
+    if (giaVisto) return giaVisto;
+    const proprietaCopia = new Map<string, ValoreCalvino>();
+    const copiaOggetto: ValoreCalvino = {
+      genere: "oggetto",
+      proprieta: proprietaCopia,
+    };
+    visti.set(valore, copiaOggetto);
     for (const [k, v] of valore.proprieta.entries()) {
-      copia.set(k, clonaValoreSuperficiale(v)!);
+      proprietaCopia.set(k, clonaValoreSuperficiale(v, visti)!);
     }
-    return { genere: "oggetto", proprieta: copia };
+    return copiaOggetto;
   }
   return valore;
 }

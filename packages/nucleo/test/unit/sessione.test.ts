@@ -82,4 +82,31 @@ describe("eInputIncompleto e SessioneCalvino", () => {
     s.azzera();
     expect(s.elencoSimboliUtente()).toEqual([]);
   });
+
+  it("gestisce liste e oggetti autoreferenziali in sessione.valuta senza RangeError anche con rollback", () => {
+    const s = creaSessione();
+
+    // Lista autoreferenziale
+    expect(s.valuta("costante ciclica: Lista<qualsiasi> = []").successo).toBe(true);
+    expect(s.valuta("ciclica.aggiungi(ciclica)").successo).toBe(true);
+    const letturaLista = s.valuta("ciclica");
+    expect(letturaLista.successo).toBe(true);
+    expect(formattaValore(letturaLista.valore!, "console")).toBe("[[...]]");
+
+    // Oggetto autoreferenziale
+    expect(s.valuta("costante nodo: qualsiasi = { valore: 1 }").successo).toBe(true);
+    expect(s.valuta("nodo.ciclo = nodo").successo).toBe(true);
+    const letturaOgg = s.valuta("nodo.ciclo.valore");
+    expect(letturaOgg.successo).toBe(true);
+    expect(formattaValore(letturaOgg.valore!, "console")).toBe("1");
+
+    // Errore successivo con rollback non deve andare in stack overflow e deve preservare lo stato
+    const fallita = s.valuta("nodo.valore = 99\nconst x = 1 / 0");
+    expect(fallita.successo).toBe(false);
+    const fallitaRuntime = s.valuta("nodo.valore = 99\nstampa(1 / 0)");
+    expect(fallitaRuntime.successo).toBe(false);
+    const dopoRollback = s.valuta("nodo.valore");
+    expect(dopoRollback.successo).toBe(true);
+    expect(formattaValore(dopoRollback.valore!, "console")).toBe("1");
+  });
 });

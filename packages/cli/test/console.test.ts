@@ -1,5 +1,6 @@
 import { PassThrough, Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
+import { eseguiCli } from "../src/cli.js";
 import { avviaConsole } from "../src/console.js";
 
 function creaStreamTest() {
@@ -121,5 +122,164 @@ describe("Console interattiva @calvino/cli (US3 / SC-004)", () => {
     expect(err).toContain("Nessun file caricato");
     expect(err).toContain("Forse intendevi '/aiuto'?");
     expect(err).toContain("'saluto' non è stato dichiarato");
+  });
+
+  it("calcola TTY e colori della console da input/output e rispetta env.NO_COLOR anche con stderr TTY (T056)", async () => {
+    // Caso 1: stdout ridiretto (non TTY), stderr TTY -> nessun codice ANSI su stdout
+    const ioRidiretto = creaStreamTest();
+    Object.assign(ioRidiretto.input, { isTTY: true });
+    Object.assign(ioRidiretto.output, { isTTY: false });
+    Object.assign(ioRidiretto.errorOutput, { isTTY: true });
+
+    const p1 = eseguiCli([], {
+      input: ioRidiretto.input,
+      output: ioRidiretto.output,
+      errorOutput: ioRidiretto.errorOutput,
+      env: {},
+    });
+    ioRidiretto.input.write("2 + 2\n/esci\n");
+    ioRidiretto.input.end();
+    expect(await p1).toBe(0);
+    expect(ioRidiretto.out()).toContain("↳ 4");
+    expect(ioRidiretto.out()).not.toMatch(/\x1b\[/);
+
+    // Caso 2: input e output TTY ma NO_COLOR impostato in env -> nessun codice ANSI
+    const ioNoColor = creaStreamTest();
+    Object.assign(ioNoColor.input, { isTTY: true });
+    Object.assign(ioNoColor.output, { isTTY: true });
+    Object.assign(ioNoColor.errorOutput, { isTTY: true });
+
+    const p2 = eseguiCli([], {
+      input: ioNoColor.input,
+      output: ioNoColor.output,
+      errorOutput: ioNoColor.errorOutput,
+      env: { NO_COLOR: "1" },
+    });
+    ioNoColor.input.write("3 + 4\n/esci\n");
+    ioNoColor.input.end();
+    expect(await p2).toBe(0);
+    expect(ioNoColor.out()).toContain("↳ 7");
+    expect(ioNoColor.out()).not.toMatch(/\x1b\[/);
+
+    // Caso 3: input e output TTY senza NO_COLOR -> colori attivi
+    const ioColori = creaStreamTest();
+    Object.assign(ioColori.input, { isTTY: true });
+    Object.assign(ioColori.output, { isTTY: true });
+    Object.assign(ioColori.errorOutput, { isTTY: true });
+
+    const p3 = eseguiCli([], {
+      input: ioColori.input,
+      output: ioColori.output,
+      errorOutput: ioColori.errorOutput,
+      env: {},
+    });
+    ioColori.input.write("/esci\n");
+    ioColori.input.end();
+    expect(await p3).toBe(0);
+    expect(ioColori.out()).toMatch(/\x1b\[/);
+  });
+
+  it("gestisce Ctrl+C su riga singola e blocco multiriga senza uscire dalla console (T057)", async () => {
+    const io = creaStreamTest();
+    const promessa = avviaConsole({
+      input: io.input,
+      output: io.output,
+      errorOutput: io.errorOutput,
+      colori: false,
+      isTTY: true,
+    });
+
+    // Ctrl+C su riga singola
+    io.input.write("costante ignorata = 123");
+    io.input.write("\x03");
+    await new Promise((r) => setTimeout(r, 20));
+
+    // Ctrl+C su blocco multiriga incompleto
+    io.input.write("funzione incompleta(x: numero) {\n");
+    await new Promise((r) => setTimeout(r, 20));
+    io.input.write("\x03");
+    await new Promise((r) => setTimeout(r, 20));
+
+    // La console resta attiva e valuta normalmente le espressioni successive
+    io.input.write("10 + 5\n");
+    io.input.write("/esci\n");
+    io.input.end();
+
+    expect(await promessa).toBe(0);
+    const out = io.out();
+    expect(out).toContain("Riga annullata. Digita /esci o premi Ctrl+D per uscire.");
+    expect(out).toContain("Input multiriga annullato.");
+    expect(out).toContain("↳ 15");
+    expect(io.err()).toBe("");
+  });
+
+  it("preserva stato e file attivo su /carica non valido e fa rollback su /esegui errato, supportando /esegui <percorso> (T057)", async () => {
+    const io = creaStreamTest();
+    const files: Record<string, string> = {
+      "valido.calvino": 'costante origine = "valido"\nstampa("eseguito: valido")',
+      "secondo.calvino": 'costante origine = "secondo"\nstampa("eseguito: secondo")',
+      "sintassi_errata.calvino": 'costante x: numero = "non numero"',
+      "runtime_errato.calvino": 'costante x = 10 / 0\nstampa(x)',
+    };
+
+    const leggiFile = async (percorso: string) => {
+      if (percorso in files) {
+        return files[percorso];
+      }
+      throw new Error("ENOENT");
+    };
+
+    const promessa = avviaConsole({
+      input: io.input,
+      output: io.output,
+      errorOutput: io.errorOutput,
+      colori: false,
+      isTTY: false,
+      leggiFile,
+    });
+
+    // Stato iniziale nella sessione e file valido caricato
+    io.input.write("costante mantenuta = 77\n");
+    io.input.write("/carica valido.calvino\n");
+
+    // /carica senza argomento, file mancante e file con errore di tipo non alterano sessione né file attivo
+    io.input.write("/carica\n");
+    io.input.write("/carica inesistente.calvino\n");
+    io.input.write("/carica sintassi_errata.calvino\n");
+    io.input.write("mantenuta\n");
+
+    // /esegui senza argomento esegue ancora valido.calvino (file attivo preservato)
+    io.input.write("/esegui\n");
+    io.input.write("origine\n");
+
+    // /esegui con percorso esplicito aggiorna sessione e file attivo
+    io.input.write("/esegui secondo.calvino\n");
+    io.input.write("origine\n");
+
+    // /esegui su file con errore runtime fa rollback preservando sessione e file attivo precedenti
+    io.input.write("/esegui runtime_errato.calvino\n");
+    io.input.write("origine\n");
+
+    // Un successivo /esegui senza argomento esegue ancora secondo.calvino
+    io.input.write("/esegui\n");
+    io.input.write("/esci\n");
+    io.input.end();
+
+    expect(await promessa).toBe(0);
+
+    const out = io.out();
+    const err = io.err();
+    expect(out).toContain("File caricato: valido.calvino (2 righe)");
+    expect(out).toContain("eseguito: valido");
+    expect(out).toContain("↳ 77");
+    expect(out).toContain('↳ "valido"');
+    expect(out).toContain('↳ "secondo"');
+    // "eseguito: secondo" stampato due volte: prima con /esegui secondo.calvino, poi con /esegui dopo il rollback
+    expect(out.match(/eseguito: secondo/g)?.length).toBe(2);
+
+    expect(err).toContain("Specifica il percorso del file da caricare.");
+    expect(err).toContain("Impossibile leggere il file 'inesistente.calvino'.");
+    expect(err).toContain("Errore di tipo in sintassi_errata.calvino");
+    expect(err).toContain("Errore di esecuzione in runtime_errato.calvino");
   });
 });

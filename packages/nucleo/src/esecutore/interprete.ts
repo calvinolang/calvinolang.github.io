@@ -224,7 +224,7 @@ export function eseguiAST(
               valutaListaIstruzioni(caso.istruzioni, ambCaso);
             }
           }
-          if (!abbinato && istr.predefinito) {
+          if (istr.predefinito) {
             const ambPred = new AmbienteValori(amb);
             valutaListaIstruzioni(istr.predefinito, ambPred);
           }
@@ -768,11 +768,23 @@ export function eseguiAST(
             expr.bersaglio.intervallo,
           );
         }
+        if (opBinario && !ogg.proprieta.has(expr.bersaglio.proprieta)) {
+          const simile = suggerisciSimile(expr.bersaglio.proprieta, [...ogg.proprieta.keys()]);
+          throw new ErroreRuntimeCalvino(
+            erroreProprietaInesistente(
+              expr.bersaglio.proprieta,
+              simile,
+              expr.bersaglio.intervallo,
+              sorgente,
+            ),
+            true,
+          );
+        }
         const attuale = ogg.proprieta.get(expr.bersaglio.proprieta);
         const nuovoVal = opBinario
           ? applicaOperatoreBinario(
               opBinario,
-              attuale ?? VALORE_NULLO,
+              attuale!,
               valDestra,
               expr.intervallo,
             )

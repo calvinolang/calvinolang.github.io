@@ -1,0 +1,8 @@
+Schede: Appunto, Promemoria
+calvino 7 C testo dinamico
+8 7.5
+25 3 7 vero [25, 18, 10]
+0:10, 1:25, 2:18
+0 1 0 0 vero
+due -> tre -> predefinito
+errore catturato: ESE001

@@ -62,4 +62,91 @@ costante p: Persona = { nome: "Ada" }
     expect(verifica("interrompi").errori[0]?.codice).toBe("TIP008");
     expect(verifica("continua").errori[0]?.codice).toBe("TIP008");
   });
+
+  it("rifiuta interrompi e continua dentro funzioni annidate in cicli o scegli (T052)", () => {
+    const errFnCiclo = verifica(`
+mentre (vero) {
+  funzione interna() {
+    interrompi
+  }
+  interrompi
+}
+`);
+    expect(errFnCiclo.valido).toBe(false);
+    expect(errFnCiclo.errori).toHaveLength(1);
+    expect(errFnCiclo.errori[0]?.codice).toBe("TIP008");
+
+    const errFrecciaCiclo = verifica(`
+per (costante x di [1, 2, 3]) {
+  costante f = () => {
+    continua
+  }
+  continua
+}
+`);
+    expect(errFrecciaCiclo.valido).toBe(false);
+    expect(errFrecciaCiclo.errori).toHaveLength(1);
+    expect(errFrecciaCiclo.errori[0]?.codice).toBe("TIP008");
+
+    const errFnScegli = verifica(`
+scegli (1) {
+  caso 1:
+    costante f = funzione () {
+      interrompi
+    }
+    interrompi
+}
+`);
+    expect(errFnScegli.valido).toBe(false);
+    expect(errFnScegli.errori).toHaveLength(1);
+    expect(errFnScegli.errori[0]?.codice).toBe("TIP008");
+  });
+
+  it("rifiuta staticamente le assegnazioni di proprietà su tipi non-oggetto (T053)", () => {
+    const errLista = verifica("costante lista = [1, 2, 3]\nlista.lunghezza = 5");
+    expect(errLista.valido).toBe(false);
+    expect(errLista.errori[0]?.categoria).toBe("Errore di tipo");
+    expect(errLista.errori[0]?.messaggio).toContain(".lunghezza");
+    expect(errLista.errori[0]?.suggerimento).toContain("sola lettura");
+
+    const errTesto = verifica('costante s = "abc"\ns.lunghezza = 1');
+    expect(errTesto.valido).toBe(false);
+    expect(errTesto.errori[0]?.categoria).toBe("Errore di tipo");
+    expect(errTesto.errori[0]?.messaggio).toContain("testo");
+
+    const errNum = verifica("costante n = 42\nn.valore = 1");
+    expect(errNum.valido).toBe(false);
+    expect(errNum.errori[0]?.categoria).toBe("Errore di tipo");
+    expect(errNum.errori[0]?.messaggio).toContain("numero");
+  });
+
+  it("affina .mappa/.riduci solo sulle liste senza duplicare diagnostiche sugli argomenti errati (T055)", () => {
+    // Nessuna diagnostica duplicata su argomento errato in .mappa
+    const errMappa = verifica("costante r = [1, 2, 3].mappa((x) => x + sconosciuta)");
+    expect(errMappa.valido).toBe(false);
+    expect(errMappa.errori.filter((e) => e.codice === "TIP001")).toHaveLength(1);
+
+    // Nessuna diagnostica duplicata su argomento errato in .riduci
+    const errRiduci = verifica("costante r = [1, 2, 3].riduci((acc, x) => acc + x, sconosciuta)");
+    expect(errRiduci.valido).toBe(false);
+    expect(errRiduci.errori.filter((e) => e.codice === "TIP001")).toHaveLength(1);
+
+    // L'affinamento continua a funzionare sulle liste
+    const okLista = verifica(`
+costante testi: Lista<testo> = [1, 2, 3].mappa((x) => inTesto(x))
+costante somma: numero = [1, 2, 3].riduci((acc, x) => acc + x, 0)
+`);
+    expect(okLista.valido).toBe(true);
+
+    // Non applica l'affinamento a oggetti arbitrari con metodi chiamati mappa/riduci
+    const okOggetto = verifica(`
+costante ogg = {
+  mappa: (fn: (x: numero) => testo): numero => 42,
+  riduci: (fn: (a: numero, b: numero) => numero, iniziale: testo): booleano => vero
+}
+costante a: numero = ogg.mappa((x: numero) => inTesto(x))
+costante b: booleano = ogg.riduci((x: numero, y: numero) => x + y, "zero")
+`);
+    expect(okOggetto.valido).toBe(true);
+  });
 });

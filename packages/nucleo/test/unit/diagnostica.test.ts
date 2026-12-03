@@ -52,6 +52,7 @@ describe("Diagnostica didattica in italiano", () => {
       "stampa(10 / 0)",
       "costante l = [1, 2]\nstampa(l[10])",
       "costante p = { nome: 'Ada' }\nstampa(p.nom)",
+      "costante bad = vero & falso",
     ];
 
     for (const codice of casi) {
@@ -69,6 +70,7 @@ describe("Diagnostica didattica in italiano", () => {
         for (const vietato of GERGO_INGLESE_VIETATO) {
           expect(testo).not.toContain(vietato);
         }
+        expect(testo).not.toMatch(/\bAND\b/);
       }
     }
   });

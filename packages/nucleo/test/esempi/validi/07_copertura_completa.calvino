@@ -1,0 +1,72 @@
+/*
+  Programma di copertura completa dei costrutti e della libreria standard (Tappa 1):
+  commenti su più righe, stringhe con apici singoli, tipi T[] / vuoto / qualsiasi / campo?: T,
+  operatori / e -= *= /=, metodi di testo e lista, Matematica, fall-through di scegli e cattura runtime.
+*/
+
+tipo Scheda = { titolo: testo, nota?: testo }
+
+funzione registra(messaggio: testo): vuoto {
+  stampa(messaggio)
+}
+
+costante schedaBreve: Scheda = { titolo: 'Appunto' }
+costante schedaEstesa: Scheda = { titolo: 'Promemoria', nota: 'rivedere gli esercizi' }
+costante sigla = 'CALVINO'
+variabile flessibile: qualsiasi = 42
+flessibile = 'testo dinamico'
+
+registra(`Schede: ${schedaBreve.titolo}, ${schedaEstesa.titolo}`)
+stampa(sigla.minuscolo(), sigla.lunghezza, sigla[0], flessibile)
+
+// Operatori / e assegnazioni composte -=, *=, /=
+variabile calcolo = 20
+calcolo -= 4
+calcolo *= 3
+calcolo /= 6
+stampa(calcolo, 15 / 2)
+
+// Liste tipizzate con T[], lettura/scrittura per indice, rimuoviUltimo, perOgni, contiene, ordina(confronto)
+costante numeri: numero[] = [10, 4, 18, 7]
+numeri[1] = 25
+costante tolto = numeri.rimuoviUltimo()
+costante decrescenti = numeri.ordina((a, b) => b - a)
+stampa(numeri[1], numeri.lunghezza, tolto, numeri.contiene(18), decrescenti)
+
+variabile righePerOgni: testo[] = []
+numeri.perOgni((el, idx) => {
+  righePerOgni.aggiungi(`${idx}:${el}`)
+})
+stampa(righePerOgni.unisci(", "))
+
+// Matematica: seno, coseno, tangente, logaritmo, casuale
+costante casualeValido = Matematica.casuale()
+stampa(
+  Matematica.seno(0),
+  Matematica.coseno(0),
+  Matematica.tangente(0),
+  Matematica.logaritmo(1),
+  casualeValido >= 0 e casualeValido < 1
+)
+
+// Fall-through di scegli fino a predefinito
+variabile passiScegli: testo[] = []
+scegli (2) {
+  caso 1:
+    passiScegli.aggiungi('uno')
+  caso 2:
+    passiScegli.aggiungi('due')
+  caso 3:
+    passiScegli.aggiungi('tre')
+  predefinito:
+    passiScegli.aggiungi('predefinito')
+}
+stampa(passiScegli.unisci(' -> '))
+
+// Cattura di un errore a tempo di esecuzione
+prova {
+  costante impossibile = 10 / 0
+  stampa(impossibile)
+} cattura (errore) {
+  stampa('errore catturato:', errore.codice)
+}

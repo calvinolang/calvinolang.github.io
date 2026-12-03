@@ -31,7 +31,8 @@ export function creaTema(coloriAttivi: boolean): TemaCli {
   const applica = (
     stile: Parameters<typeof styleText>[0],
     testo: string,
-  ): string => (coloriAttivi ? styleText(stile, testo) : testo);
+  ): string =>
+    coloriAttivi ? styleText(stile, testo, { validateStream: false }) : testo;
 
   return {
     coloriAttivi,
