@@ -1,0 +1,8 @@
+{
+  "codice": "AGE002",
+  "categoria": "Errore di esecuzione",
+  "riga": 1,
+  "colonna": 1,
+  "messaggioContiene": "dimensioni del mondo",
+  "suggerimentoContiene": "100"
+}

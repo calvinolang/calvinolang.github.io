@@ -1,0 +1,34 @@
+// Ricerca binaria in una lista ordinata
+// Dimezza l'intervallo di ricerca ad ogni passo (complessità logaritmica)
+
+tipo EsitoRicerca = { indice: numero, passi: numero }
+
+funzione ricercaBinaria(lista: Lista<numero>, cercato: numero): EsitoRicerca {
+  variabile sinistra = 0
+  variabile destra = lista.lunghezza - 1
+  variabile passi = 0
+
+  mentre (sinistra <= destra) {
+    passi = passi + 1
+    costante meta = Matematica.divisioneIntera(sinistra + destra, 2)
+    costante valore = lista[meta]
+
+    se (valore == cercato) {
+      ritorna { indice: meta, passi: passi }
+    }
+    se (valore < cercato) {
+      sinistra = meta + 1
+    } altrimenti {
+      destra = meta - 1
+    }
+  }
+
+  ritorna { indice: -1, passi: passi }
+}
+
+costante numeri = [3, 8, 12, 19, 24, 31, 42, 55, 67, 78, 89, 95]
+costante esitoTrovato = ricercaBinaria(numeri, 42)
+costante esitoAssente = ricercaBinaria(numeri, 50)
+
+stampa("Ricerca di 42 -> indice:", esitoTrovato.indice, "passi:", esitoTrovato.passi)
+stampa("Ricerca di 50 -> indice:", esitoAssente.indice, "passi:", esitoAssente.passi)

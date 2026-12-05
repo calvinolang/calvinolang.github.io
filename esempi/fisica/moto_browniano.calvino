@@ -1,0 +1,39 @@
+// Moto browniano: particelle microscopiche agitate da urti casuali
+// Misura lo spostamento quadratico medio dal centro di partenza
+
+Agenti.semeCasuale(2026)
+Agenti.creaMondo(24, 24, { dimensioneCella: 18, toroidale: falso, sfondo: "#0b132b" })
+Agenti.passiAlSecondo(12)
+
+costante coloriParticelle = ["#38bdf8", "#f59e0b", "#34d399", "#f472b6", "#a78bfa"]
+variabile indiceColore = 0
+
+Agenti.crea(15, "particella", (p) => {
+  p.vaiA(12, 12)
+  p.impostaForma("cerchio")
+  p.impostaDimensione(0.75)
+  p.impostaColore(coloriParticelle[indiceColore % coloriParticelle.lunghezza])
+  indiceColore = indiceColore + 1
+  p.pennaGiu()
+})
+
+Agenti.adOgniPasso(() => {
+  Agenti.chiedi(Agenti.specie("particella"), (p) => {
+    p.impostaDirezione(Agenti.casualeTra(0, 360))
+    p.avanza(0.8)
+  })
+})
+
+Agenti.eseguiPassi(25)
+
+variabile sommaDistanzeQuadre = 0
+costante tutte = Agenti.specie("particella")
+per (costante p di tutte) {
+  costante dx = p.x() - 12
+  costante dy = p.y() - 12
+  sommaDistanzeQuadre = sommaDistanzeQuadre + dx * dx + dy * dy
+}
+
+costante msd = Matematica.arrotonda((sommaDistanzeQuadre / tutte.lunghezza) * 100) / 100
+stampa("Passi simulati:", Agenti.passo(), "Particelle:", tutte.lunghezza)
+stampa("Spostamento quadratico medio:", msd)

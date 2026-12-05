@@ -1,0 +1,39 @@
+// Riferimento: "La mitosi", in Tutte le cosmicomiche (Ti con zero)
+// Idea scientifica: divisione cellulare in cui ogni cellula si duplica generando due figlie
+// identiche, con crescita esponenziale frenata dai limiti di spazio sulla piastra
+
+Agenti.semeCasuale(1967)
+Agenti.creaMondo(20, 20, { dimensioneCella: 20, toroidale: vero, sfondo: "#0a192f" })
+Agenti.passiAlSecondo(4)
+
+costante limiteCellule = 64
+
+Agenti.crea(1, "cellula", (c) => {
+  c.vaiA(10, 10)
+  c.impostaColore("#34d399")
+  c.impostaForma("cerchio")
+  c.impostaDimensione(0.9)
+  c.imposta("maturita", 0)
+})
+
+Agenti.adOgniPasso(() => {
+  Agenti.chiedi(Agenti.specie("cellula"), (c) => {
+    c.giraDestra(Agenti.casualeTra(-60, 60))
+    c.avanza(0.6)
+    costante mat = c.leggi("maturita", 0) + 1
+    c.imposta("maturita", mat)
+
+    // Quando la cellula completa il ciclo cellulare, si divide in due cellule figlie
+    se (mat >= 2 e Agenti.conta("cellula") < limiteCellule) {
+      c.imposta("maturita", 0)
+      c.riproduci((figlia) => {
+        figlia.imposta("maturita", 0)
+        figlia.giraDestra(180)
+        figlia.avanza(0.8)
+      })
+    }
+  })
+})
+
+Agenti.eseguiPassi(8)
+stampa("Cicli trascorsi:", Agenti.passo(), "Cellule presenti:", Agenti.conta("cellula"))

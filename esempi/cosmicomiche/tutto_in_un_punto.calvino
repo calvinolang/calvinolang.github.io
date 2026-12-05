@@ -1,0 +1,50 @@
+// Riferimento: "Tutto in un punto", in Tutte le cosmicomiche (Le cosmicomiche)
+// Idea scientifica: modello semplificato dell'espansione cosmica radiale da uno stato
+// iniziale concentrato, dove ogni particella si allontana con velocità proporzionale al raggio
+
+Agenti.semeCasuale(1965)
+Agenti.creaMondo(24, 24, { dimensioneCella: 18, toroidale: falso, sfondo: "#050816" })
+Agenti.passiAlSecondo(10)
+
+costante centro = 12
+costante coloriCosmici = ["#38bdf8", "#facc15", "#f472b6", "#a78bfa", "#34d399"]
+variabile indice = 0
+
+// Tutte le particelle partono dallo stesso punto centrale con direzioni radiali diverse
+Agenti.crea(24, "galassia", (g) => {
+  g.vaiA(centro, centro)
+  g.impostaDirezione((indice * 360) / 24)
+  g.impostaForma("cerchio")
+  g.impostaDimensione(0.65)
+  g.impostaColore(coloriCosmici[indice % coloriCosmici.lunghezza])
+  g.imposta("velocitaBase", 0.25 + (indice % 4) * 0.12)
+  g.pennaGiu()
+  indice = indice + 1
+})
+
+Agenti.adOgniPasso(() => {
+  Agenti.chiedi(Agenti.specie("galassia"), (g) => {
+    costante dx = g.x() - centro
+    costante dy = g.y() - centro
+    costante raggio = Matematica.radice(dx * dx + dy * dy)
+    // Legge di espansione semplificata: passo crescente con la distanza dal centro
+    costante passo = g.leggi("velocitaBase", 0.3) + raggio * 0.05
+    se (raggio < 10.8) {
+      g.avanza(passo)
+    }
+  })
+})
+
+Agenti.eseguiPassi(12)
+
+variabile sommaRaggi = 0
+costante galassie = Agenti.specie("galassia")
+per (costante g di galassie) {
+  costante dx = g.x() - centro
+  costante dy = g.y() - centro
+  sommaRaggi = sommaRaggi + Matematica.radice(dx * dx + dy * dy)
+}
+
+costante raggioMedio = Matematica.arrotonda((sommaRaggi / galassie.lunghezza) * 100) / 100
+stampa("Passi di espansione:", Agenti.passo(), "Particelle:", galassie.lunghezza)
+stampa("Raggio medio dal punto iniziale:", raggioMedio)

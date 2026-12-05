@@ -1,4 +1,6 @@
+import type { DriverAgenti } from "../agenti/tipiAgenti.js";
 import type { ValoreCalvino } from "../esecutore/valori.js";
+import type { DriverGrafico } from "../grafica/tipiGrafica.js";
 
 export const MAX_PROFONDITA_RICORSIONE_PREDEFINITA = 500;
 export const MAX_PASSI_ESECUZIONE_PREDEFINITO = 1_000_000;
@@ -37,6 +39,10 @@ export interface OpzioniEsecuzione {
   readonly suStampa?: (riga: string) => void;
   readonly maxProfonditaRicorsione?: number;
   readonly maxPassiEsecuzione?: number;
+  readonly driverGrafico?: DriverGrafico;
+  readonly suErroreGrafico?: (diagnostica: Diagnostica) => void;
+  readonly driverAgenti?: DriverAgenti;
+  readonly suErroreAgenti?: (diagnostica: Diagnostica) => void;
 }
 
 export interface RisultatoVerifica {

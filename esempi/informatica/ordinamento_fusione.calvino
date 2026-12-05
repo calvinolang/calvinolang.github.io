@@ -1,0 +1,55 @@
+// Ordinamento per fusione (algoritmo ricorsivo "dividi et impera")
+// Divide la lista in due metà, le ordina ricorsivamente e le fonde in ordine
+
+funzione fondi(sinistra: Lista<numero>, destra: Lista<numero>): Lista<numero> {
+  costante risultato: Lista<numero> = []
+  variabile i = 0
+  variabile j = 0
+
+  mentre (i < sinistra.lunghezza e j < destra.lunghezza) {
+    se (sinistra[i] <= destra[j]) {
+      risultato.aggiungi(sinistra[i])
+      i = i + 1
+    } altrimenti {
+      risultato.aggiungi(destra[j])
+      j = j + 1
+    }
+  }
+
+  mentre (i < sinistra.lunghezza) {
+    risultato.aggiungi(sinistra[i])
+    i = i + 1
+  }
+  mentre (j < destra.lunghezza) {
+    risultato.aggiungi(destra[j])
+    j = j + 1
+  }
+
+  ritorna risultato
+}
+
+funzione ordinaPerFusione(lista: Lista<numero>): Lista<numero> {
+  se (lista.lunghezza <= 1) {
+    ritorna lista
+  }
+
+  costante meta = Matematica.divisioneIntera(lista.lunghezza, 2)
+  costante sinistra: Lista<numero> = []
+  costante destra: Lista<numero> = []
+
+  per (variabile i = 0; i < lista.lunghezza; i = i + 1) {
+    se (i < meta) {
+      sinistra.aggiungi(lista[i])
+    } altrimenti {
+      destra.aggiungi(lista[i])
+    }
+  }
+
+  ritorna fondi(ordinaPerFusione(sinistra), ordinaPerFusione(destra))
+}
+
+costante disordinata = [38, 12, 74, 5, 29, 91, 18, 42, 7]
+costante ordinata = ordinaPerFusione(disordinata)
+
+stampa("Lista iniziale:", disordinata)
+stampa("Lista ordinata:", ordinata)

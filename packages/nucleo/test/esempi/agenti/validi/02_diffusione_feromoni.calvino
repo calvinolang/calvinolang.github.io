@@ -1,0 +1,24 @@
+// Simulazione 2: rilascio, diffusione ed evaporazione di feromoni sulle celle
+Agenti.semeCasuale(100)
+Agenti.creaMondo(10, 10, { toroidale: vero })
+costante formica = Agenti.crea(1, "formica", (f) => {
+  f.vaiA(5, 5)
+  f.impostaDirezione(0)
+  f.impostaColore("oro")
+})[0]
+
+Agenti.adOgniPasso(() => {
+  costante c = formica.cellaSotto()
+  c.imposta("feromone", c.leggi("feromone", 0) + 10)
+  c.impostaColore("giallo")
+  formica.avanza(1)
+  Agenti.diffondi("feromone", 0.25)
+  Agenti.evapora("feromone", 0.1)
+})
+
+Agenti.eseguiPassi(5)
+variabile totale = 0
+per (costante c di Agenti.celle()) {
+  totale = totale + c.leggi("feromone", 0)
+}
+stampa("Passi:", Agenti.passo(), "Feromone totale:", Matematica.arrotonda(totale))

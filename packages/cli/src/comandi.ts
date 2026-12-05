@@ -1,6 +1,13 @@
 import {
+  CATEGORIE_ESEMPI,
+  formattaCatalogoEsempiTesto,
+  formattaSchedaEsempioTesto,
   formattaValore,
+  suggerisciCategoriaEsempi,
+  suggerisciEsempio,
   suggerisciSimile,
+  trovaCategoriaEsempi,
+  trovaEsempio,
   verifica,
   type SessioneCalvino,
 } from "@calvino/nucleo";
@@ -10,6 +17,7 @@ export interface FileCaricato {
   readonly percorso: string;
   readonly sorgente: string;
   readonly numeroRighe: number;
+  readonly daCatalogo?: boolean;
 }
 
 export interface StatoConsole {
@@ -24,6 +32,7 @@ export interface DipendenzeComandi {
   readonly scriviOut: (testo: string) => void;
   readonly scriviErr: (testo: string) => void;
   readonly pulisciSchermo: () => void;
+  readonly verificaAvvisiVisivi?: () => void;
 }
 
 export interface EsitoComando {
@@ -32,6 +41,8 @@ export interface EsitoComando {
 
 export const COMANDI_NOTI: readonly string[] = [
   "/aiuto",
+  "/esempi",
+  "/esempio",
   "/carica",
   "/esegui",
   "/pulisci",
@@ -42,16 +53,18 @@ export const COMANDI_NOTI: readonly string[] = [
 function testoAiuto(): string {
   return [
     "Comandi disponibili nella console Calvino:",
-    "  /aiuto              Mostra questo elenco di comandi",
-    "  /carica <percorso>  Verifica e imposta un file .calvino come file attivo",
-    "  /esegui [percorso]  Rilegge da disco ed esegue il file (azzerando lo stato precedente)",
-    "  /pulisci            Pulisce lo schermo mantenendo variabili e funzioni attive",
-    "  /azzera             Azzera completamente la sessione e il file caricato",
-    "  /esci               Chiude la console in modo ordinato",
+    "  /aiuto                Mostra questo elenco di comandi",
+    "  /esempi [categoria]   Elenca gli esempi di serie (oppure filtra per categoria)",
+    "  /esempio <nome>       Carica ed esegue subito un esempio del catalogo",
+    "  /carica <percorso>    Verifica e imposta un file .calvino come file attivo",
+    "  /esegui [percorso]    Rilegge da disco ed esegue il file (azzerando lo stato precedente)",
+    "  /pulisci              Pulisce lo schermo mantenendo variabili e funzioni attive",
+    "  /azzera               Azzera completamente la sessione e il file caricato",
+    "  /esci                 Chiude la console in modo ordinato",
     "",
     "Esempi rapidi:",
-    "  costante saluto = \"Ciao!\"",
-    "  stampa(saluto)",
+    "  /esempi cosmicomiche",
+    "  /esempio fibonacci",
     "  2 + 2",
   ].join("\n");
 }
@@ -82,6 +95,76 @@ export async function gestisciComandoSlash(
     case "/aiuto":
       dip.scriviOut(`${testoAiuto()}\n`);
       return { esci: false };
+
+    case "/esempi": {
+      if (argomento.length === 0) {
+        dip.scriviOut(`${formattaCatalogoEsempiTesto()}\n`);
+        return { esci: false };
+      }
+
+      const categoria = trovaCategoriaEsempi(argomento);
+      if (!categoria) {
+        const simile = suggerisciCategoriaEsempi(argomento);
+        const parteSimile = simile ? ` Forse intendevi '${simile}'?` : "";
+        const valide = CATEGORIE_ESEMPI.map((c) => c.id).join(", ");
+        dip.scriviErr(
+          `${dip.tema.erroreTesto(`Categoria '${argomento}' non riconosciuta.`)}${parteSimile}\n  Suggerimento: Scegli una categoria tra: ${valide}.\n`,
+        );
+        return { esci: false };
+      }
+
+      dip.scriviOut(`${formattaCatalogoEsempiTesto(categoria.id)}\n`);
+      return { esci: false };
+    }
+
+    case "/esempio": {
+      if (argomento.length === 0) {
+        dip.scriviErr(
+          `${dip.tema.erroreTesto("Specifica il nome dell'esempio da avviare.")}\n  Suggerimento: Digita /esempi per vedere l'elenco completo, poi usa /esempio <nome>.\n`,
+        );
+        return { esci: false };
+      }
+
+      const esempio = trovaEsempio(argomento);
+      if (!esempio) {
+        const simile = suggerisciEsempio(argomento);
+        const parteSimile = simile ? ` Forse intendevi '${simile}'?` : "";
+        dip.scriviErr(
+          `${dip.tema.erroreTesto(`Esempio '${argomento}' non trovato nel catalogo.`)}${parteSimile}\n  Suggerimento: Digita /esempi per consultare tutti gli identificatori disponibili.\n`,
+        );
+        return { esci: false };
+      }
+
+      const nomeFile = `${esempio.id}.calvino`;
+      dip.scriviOut(`${dip.tema.sistema(formattaSchedaEsempioTesto(esempio))}\n`);
+
+      const risultato = dip.sessione.eseguiFile(esempio.sorgente, {
+        origine: nomeFile,
+        suStampa: (r) => dip.scriviOut(`${r}\n`),
+      });
+
+      if (!risultato.successo) {
+        for (const err of risultato.errori) {
+          dip.scriviErr(`${dip.tema.diagnostica(err)}\n`);
+        }
+        return { esci: false };
+      }
+
+      dip.stato.fileCaricato = {
+        percorso: nomeFile,
+        sorgente: esempio.sorgente,
+        numeroRighe: contaRighe(esempio.sorgente),
+        daCatalogo: true,
+      };
+
+      if (risultato.haValore && risultato.valore) {
+        dip.scriviOut(
+          `${dip.tema.valoreRisultato(formattaValore(risultato.valore, "console"))}\n`,
+        );
+      }
+      dip.verificaAvvisiVisivi?.();
+      return { esci: false };
+    }
 
     case "/esci":
       dip.scriviOut(`${dip.tema.sistema("A presto!")}\n`);
@@ -134,22 +217,28 @@ export async function gestisciComandoSlash(
     }
 
     case "/esegui": {
+      const fileAttivo = dip.stato.fileCaricato;
+      const usaCatalogo = argomento.length === 0 && Boolean(fileAttivo?.daCatalogo);
       const percorsoTarget =
-        argomento.length > 0 ? argomento : dip.stato.fileCaricato?.percorso;
+        argomento.length > 0 ? argomento : fileAttivo?.percorso;
 
       if (!percorsoTarget) {
         dip.scriviErr(
-          `${dip.tema.erroreTesto("Nessun file caricato da eseguire.")}\n  Suggerimento: Usa /carica <file.calvino> oppure /esegui <file.calvino>.\n`,
+          `${dip.tema.erroreTesto("Nessun file caricato da eseguire.")}\n  Suggerimento: Usa /carica <file.calvino>, /esegui <file.calvino> oppure /esempio <nome>.\n`,
         );
         return { esci: false };
       }
 
       let sorgente: string;
-      try {
-        sorgente = await dip.leggiFile(percorsoTarget);
-      } catch {
-        dip.scriviErr(`${dip.tema.erroreTesto(formattaErroreLetturaFile(percorsoTarget))}\n`);
-        return { esci: false };
+      if (usaCatalogo && fileAttivo) {
+        sorgente = fileAttivo.sorgente;
+      } else {
+        try {
+          sorgente = await dip.leggiFile(percorsoTarget);
+        } catch {
+          dip.scriviErr(`${dip.tema.erroreTesto(formattaErroreLetturaFile(percorsoTarget))}\n`);
+          return { esci: false };
+        }
       }
 
       const risultato = dip.sessione.eseguiFile(sorgente, {
@@ -169,6 +258,7 @@ export async function gestisciComandoSlash(
         percorso: percorsoTarget,
         sorgente,
         numeroRighe: contaRighe(sorgente),
+        daCatalogo: usaCatalogo,
       };
 
       if (risultato.haValore && risultato.valore) {
@@ -176,6 +266,7 @@ export async function gestisciComandoSlash(
           `${dip.tema.valoreRisultato(formattaValore(risultato.valore, "console"))}\n`,
         );
       }
+      dip.verificaAvvisiVisivi?.();
       return { esci: false };
     }
 

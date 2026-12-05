@@ -1,3 +1,14 @@
+import { creaDriverAgentiRegistratore } from "./agenti/registratore.js";
+import type {
+  DriverAgenti,
+  DriverAgentiRegistratore,
+  FormaAgente,
+  IstantaneaAgente,
+  IstantaneaCella,
+  IstantaneaMondoAgenti,
+  IstantaneaStatoAgenti,
+  TracciaPenna,
+} from "./agenti/tipiAgenti.js";
 import { formattaDiagnosticaTesto } from "./diagnostica/formattatore.js";
 import { suggerisciSimile } from "./diagnostica/suggerimenti.js";
 import type {
@@ -9,8 +20,43 @@ import type {
   RisultatoEsecuzione,
   RisultatoVerifica,
 } from "./diagnostica/tipi.js";
+import {
+  CATALOGO_ESEMPI,
+  CATEGORIE_ESEMPI,
+  elencaEsempi,
+  formattaCatalogoEsempiTesto,
+  formattaSchedaEsempioTesto,
+  normalizzaChiaveCatalogo,
+  suggerisciCategoriaEsempi,
+  suggerisciEsempio,
+  trovaCategoriaEsempi,
+  trovaEsempio,
+} from "./esempi/catalogo.js";
+import type {
+  CategoriaEsempio,
+  EsempioDidattico,
+  IdCategoriaEsempio,
+  LivelloEsempio,
+  ModalitaEsempio,
+  RiferimentoCosmicomiche,
+} from "./esempi/tipiCatalogo.js";
 import { eseguiAST } from "./esecutore/interprete.js";
 import { formattaValore, type ValoreCalvino } from "./esecutore/valori.js";
+import { COLORI_ITALIANI } from "./grafica/colori.js";
+import { creaDriverGraficoRegistratore } from "./grafica/registratore.js";
+import type {
+  AllineamentoOrizzontale,
+  AllineamentoVerticale,
+  ColoreCalvino,
+  ComandoGrafico,
+  DriverGrafico,
+  DriverGraficoRegistratore,
+  EventoGrafico,
+  IstantaneaStatoGrafico,
+  StatoInterazioneGrafica,
+  TipoEventoGrafico,
+  UnitaAngoli,
+} from "./grafica/tipiGrafica.js";
 import { eInputIncompleto } from "./lessico/completezza.js";
 import { analizzaLessico } from "./lessico/lexer.js";
 import { creaSessione, type SessioneCalvino } from "./sessione/sessione.js";
@@ -19,23 +65,61 @@ import { controllaProgramma } from "./tipi/controllore.js";
 import { VERSIONE_CALVINO } from "./versione.js";
 
 export {
+  CATALOGO_ESEMPI,
+  CATEGORIE_ESEMPI,
+  COLORI_ITALIANI,
   VERSIONE_CALVINO,
+  creaDriverAgentiRegistratore,
+  creaDriverGraficoRegistratore,
   creaSessione,
   eInputIncompleto,
+  elencaEsempi,
+  formattaCatalogoEsempiTesto,
   formattaDiagnosticaTesto,
+  formattaSchedaEsempioTesto,
   formattaValore,
+  normalizzaChiaveCatalogo,
+  suggerisciCategoriaEsempi,
+  suggerisciEsempio,
   suggerisciSimile,
+  trovaCategoriaEsempi,
+  trovaEsempio,
 };
 
 export type {
+  AllineamentoOrizzontale,
+  AllineamentoVerticale,
   CategoriaErrore,
+  CategoriaEsempio,
+  ColoreCalvino,
+  ComandoGrafico,
   Diagnostica,
+  DriverAgenti,
+  DriverAgentiRegistratore,
+  DriverGrafico,
+  DriverGraficoRegistratore,
+  EsempioDidattico,
+  EventoGrafico,
+  FormaAgente,
+  IdCategoriaEsempio,
   IntervalloSorgente,
+  IstantaneaAgente,
+  IstantaneaCella,
+  IstantaneaMondoAgenti,
+  IstantaneaStatoAgenti,
+  IstantaneaStatoGrafico,
+  LivelloEsempio,
+  ModalitaEsempio,
   OpzioniEsecuzione,
   Posizione,
+  RiferimentoCosmicomiche,
   RisultatoEsecuzione,
   RisultatoVerifica,
   SessioneCalvino,
+  StatoInterazioneGrafica,
+  TipoEventoGrafico,
+  TracciaPenna,
+  UnitaAngoli,
   ValoreCalvino,
 };
 

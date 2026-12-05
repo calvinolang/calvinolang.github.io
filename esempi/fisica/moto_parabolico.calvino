@@ -1,0 +1,62 @@
+// Traiettoria parabolica di un proiettile soggetto alla gravità terrestre
+// Equazioni del moto: x(t) = v0 * cos(a) * t, y(t) = v0 * sin(a) * t - 0.5 * g * t^2
+
+Grafica.creaTela(460, 280)
+Grafica.sfondo("#0f172a")
+
+costante g = 9.81
+costante v0 = 32
+costante angoloGradi = 50
+costante angoloRad = (angoloGradi * Matematica.PI) / 180
+costante vx = v0 * Matematica.coseno(angoloRad)
+costante vy = v0 * Matematica.seno(angoloRad)
+
+// Disegna il terreno di riferimento
+Grafica.contorno("#475569")
+Grafica.spessoreContorno(2)
+Grafica.linea(25, 240, 435, 240)
+
+// Simula la traiettoria con passo temporale dt = 0.08 s
+costante dt = 0.08
+variabile tempo = 0
+variabile altezzaMassima = 0
+variabile gittata = 0
+variabile precX = 30
+variabile precY = 240
+
+Grafica.contorno("#38bdf8")
+Grafica.spessoreContorno(2.2)
+
+mentre (tempo < 10) {
+  tempo = tempo + dt
+  costante x = vx * tempo
+  costante y = vy * tempo - 0.5 * g * tempo * tempo
+  se (y < 0) {
+    interrompi
+  }
+  se (y > altezzaMassima) {
+    altezzaMassima = y
+  }
+  gittata = x
+
+  costante sx = 30 + x * 3.6
+  costante sy = 240 - y * 5.2
+  Grafica.linea(precX, precY, sx, sy)
+  Grafica.nessunContorno()
+  Grafica.riempimento("#f59e0b")
+  Grafica.cerchio(sx, sy, 4)
+  Grafica.contorno("#38bdf8")
+  precX = sx
+  precY = sy
+}
+
+costante gittataArr = Matematica.arrotonda(gittata * 10) / 10
+costante altezzaArr = Matematica.arrotonda(altezzaMassima * 10) / 10
+Grafica.nessunContorno()
+Grafica.riempimento("bianco")
+Grafica.dimensioneTesto(13)
+Grafica.scriviTesto("Gittata: " + inTesto(gittataArr) + " m · Quota max: " + inTesto(altezzaArr) + " m", 26, 22)
+
+stampa("Angolo di lancio:", angoloGradi, "gradi")
+stampa("Altezza massima (m):", altezzaArr)
+stampa("Gittata simulata (m):", gittataArr)

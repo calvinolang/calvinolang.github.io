@@ -1,0 +1,151 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Calvino",
+  "scopeName": "source.calvino",
+  "patterns": [
+    { "include": "#commenti" },
+    { "include": "#stringhe" },
+    { "include": "#numeri" },
+    { "include": "#dichiarazioni" },
+    { "include": "#controllo" },
+    { "include": "#costantiLinguaggio" },
+    { "include": "#tipi" },
+    { "include": "#librerie" },
+    { "include": "#funzioniGlobali" },
+    { "include": "#operatori" },
+    { "include": "#chiamateFunzione" }
+  ],
+  "repository": {
+    "commenti": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.calvino",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.calvino",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "stringhe": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.calvino",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.calvino",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.calvino",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.calvino",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numeri": {
+      "patterns": [
+        {
+          "name": "constant.numeric.calvino",
+          "match": "\\b\\d+(?:\\.\\d+)?\\b"
+        }
+      ]
+    },
+    "dichiarazioni": {
+      "patterns": [
+        {
+          "name": "storage.type.calvino",
+          "match": "\\b(costante|variabile|funzione|tipo)\\b"
+        }
+      ]
+    },
+    "controllo": {
+      "patterns": [
+        {
+          "name": "keyword.control.calvino",
+          "match": "\\b(se|altrimenti|mentre|per|di|ritorna|interrompi|continua|scegli|caso|predefinito)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.calvino",
+          "match": "\\b(e|o|non)\\b"
+        }
+      ]
+    },
+    "costantiLinguaggio": {
+      "patterns": [
+        {
+          "name": "constant.language.calvino",
+          "match": "\\b(vero|falso|nullo)\\b"
+        }
+      ]
+    },
+    "tipi": {
+      "patterns": [
+        {
+          "name": "support.type.primitive.calvino",
+          "match": "\\b(numero|testo|booleano|vuoto|qualsiasi)\\b"
+        },
+        {
+          "name": "support.type.builtin.calvino",
+          "match": "\\b(Lista|Agente|Cella)\\b"
+        }
+      ]
+    },
+    "librerie": {
+      "patterns": [
+        {
+          "name": "support.class.library.calvino",
+          "match": "\\b(Matematica|Grafica|Agenti)\\b"
+        }
+      ]
+    },
+    "funzioniGlobali": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.calvino",
+          "match": "\\b(stampa|inTesto|inNumero|inBooleano|intervallo|chiavi|valori)\\b"
+        }
+      ]
+    },
+    "operatori": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.calvino",
+          "match": "=>"
+        },
+        {
+          "name": "keyword.operator.comparison.calvino",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.calvino",
+          "match": "\\+|-|\\*|/|%"
+        },
+        {
+          "name": "keyword.operator.assignment.calvino",
+          "match": "="
+        }
+      ]
+    },
+    "chiamateFunzione": {
+      "patterns": [
+        {
+          "name": "entity.name.function.calvino",
+          "match": "\\b([A-Za-z_À-ÖØ-öø-ÿ][A-Za-z0-9_À-ÖØ-öø-ÿ]*)(?=\\s*\\()"
+        }
+      ]
+    }
+  }
+}

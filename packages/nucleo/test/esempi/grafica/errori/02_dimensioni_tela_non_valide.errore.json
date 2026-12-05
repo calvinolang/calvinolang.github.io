@@ -1,0 +1,8 @@
+{
+  "codice": "GRA002",
+  "categoria": "Errore di esecuzione",
+  "riga": 1,
+  "colonna": 1,
+  "messaggioContiene": "dimensioni della tela",
+  "suggerimentoContiene": "2000"
+}

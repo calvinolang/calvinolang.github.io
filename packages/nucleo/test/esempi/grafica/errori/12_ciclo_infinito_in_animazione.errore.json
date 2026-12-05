@@ -1,0 +1,10 @@
+{
+  "codice": "ESE005",
+  "categoria": "Errore di esecuzione",
+  "riga": 3,
+  "colonna": 3,
+  "messaggioContiene": "passi",
+  "suggerimentoContiene": "ciclo",
+  "eseguiFotogramma": true,
+  "maxPassiEsecuzione": 5000
+}

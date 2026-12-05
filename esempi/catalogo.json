@@ -1,0 +1,218 @@
+{
+  "categorie": [
+    {
+      "id": "matematica",
+      "etichetta": "Matematica",
+      "descrizione": "Successioni, numeri primi, probabilità e geometria frattale"
+    },
+    {
+      "id": "informatica",
+      "etichetta": "Informatica",
+      "descrizione": "Algoritmi classici di ricerca, ordinamento e automi cellulari"
+    },
+    {
+      "id": "fisica",
+      "etichetta": "Fisica",
+      "descrizione": "Meccanica, oscillazioni armoniche e diffusione microscopica"
+    },
+    {
+      "id": "biologia",
+      "etichetta": "Biologia",
+      "descrizione": "Dinamiche di popolazioni, comportamenti collettivi ed ecosistemi"
+    },
+    {
+      "id": "cosmicomiche",
+      "etichetta": "Cosmicomiche",
+      "descrizione": "Simulazioni ispirate alle idee scientifiche di Tutte le cosmicomiche"
+    }
+  ],
+  "esempi": [
+    {
+      "id": "fibonacci",
+      "titolo": "Sequenza di Fibonacci e sezione aurea",
+      "categoria": "matematica",
+      "livello": "base",
+      "modalita": "testo",
+      "descrizione": "Calcola i primi 15 termini di Fibonacci e verifica la convergenza del rapporto tra termini consecutivi alla sezione aurea.",
+      "percorsoFile": "esempi/matematica/fibonacci.calvino"
+    },
+    {
+      "id": "crivello_primi",
+      "titolo": "Crivello di Eratostene",
+      "categoria": "matematica",
+      "livello": "intermedio",
+      "modalita": "testo",
+      "descrizione": "Trova tutti i numeri primi fino a 60 eliminando progressivamente i multipli con una lista di valori booleani.",
+      "percorsoFile": "esempi/matematica/crivello_primi.calvino"
+    },
+    {
+      "id": "pi_montecarlo",
+      "titolo": "Stima di pi greco con Monte Carlo",
+      "categoria": "matematica",
+      "livello": "intermedio",
+      "modalita": "grafica",
+      "descrizione": "Lancia 600 punti in un quadrato con quarto di cerchio inscritto e stima pi greco dal rapporto geometrico delle aree.",
+      "percorsoFile": "esempi/matematica/pi_montecarlo.calvino"
+    },
+    {
+      "id": "curva_koch",
+      "titolo": "Fiocco di neve di Koch",
+      "categoria": "matematica",
+      "livello": "avanzato",
+      "modalita": "grafica",
+      "descrizione": "Disegna ricorsivamente il frattale del fiocco di neve di Koch suddividendo ciascun lato in quattro tratti autosimilari.",
+      "percorsoFile": "esempi/matematica/curva_koch.calvino"
+    },
+    {
+      "id": "ricerca_binaria",
+      "titolo": "Ricerca binaria in lista ordinata",
+      "categoria": "informatica",
+      "livello": "base",
+      "modalita": "testo",
+      "descrizione": "Cerca un elemento in una lista ordinata dimezzando l'intervallo ad ogni confronto e misurando il numero di passi.",
+      "percorsoFile": "esempi/informatica/ricerca_binaria.calvino"
+    },
+    {
+      "id": "ordinamento_fusione",
+      "titolo": "Ordinamento per fusione",
+      "categoria": "informatica",
+      "livello": "intermedio",
+      "modalita": "testo",
+      "descrizione": "Ordina una lista di numeri con strategia ricorsiva dividi et impera in stile puramente funzionale.",
+      "percorsoFile": "esempi/informatica/ordinamento_fusione.calvino"
+    },
+    {
+      "id": "gioco_della_vita",
+      "titolo": "Automa cellulare: Gioco della Vita",
+      "categoria": "informatica",
+      "livello": "avanzato",
+      "modalita": "agenti",
+      "descrizione": "Simula sulle celle di Agenti un aliante e un oscillatore secondo le regole locali di nascita e sopravvivenza di Conway.",
+      "percorsoFile": "esempi/informatica/gioco_della_vita.calvino"
+    },
+    {
+      "id": "moto_parabolico",
+      "titolo": "Traiettoria parabolica con gravità",
+      "categoria": "fisica",
+      "livello": "base",
+      "modalita": "grafica",
+      "descrizione": "Traccia la traiettoria di un proiettile soggetto alla gravità calcolando gittata e altezza massima.",
+      "percorsoFile": "esempi/fisica/moto_parabolico.calvino"
+    },
+    {
+      "id": "pendolo_armonico",
+      "titolo": "Oscillazione del pendolo semplice",
+      "categoria": "fisica",
+      "livello": "intermedio",
+      "modalita": "grafica",
+      "descrizione": "Integra numericamente il moto di un pendolo semplice, calcola il periodo teorico e anima l'oscillazione sulla tela.",
+      "percorsoFile": "esempi/fisica/pendolo_armonico.calvino"
+    },
+    {
+      "id": "moto_browniano",
+      "titolo": "Moto browniano e diffusione termica",
+      "categoria": "fisica",
+      "livello": "intermedio",
+      "modalita": "agenti",
+      "descrizione": "Simula particelle agitate da urti casuali che lasciano scie colorate e misura lo spostamento quadratico medio.",
+      "percorsoFile": "esempi/fisica/moto_browniano.calvino"
+    },
+    {
+      "id": "crescita_logistica",
+      "titolo": "Crescita logistica di una popolazione",
+      "categoria": "biologia",
+      "livello": "base",
+      "modalita": "testo",
+      "descrizione": "Modella la crescita di una popolazione con risorse limitate fino alla stabilizzazione attorno alla capacità portante.",
+      "percorsoFile": "esempi/biologia/crescita_logistica.calvino"
+    },
+    {
+      "id": "formiche_feromoni",
+      "titolo": "Scie di feromoni e ricerca cooperativa",
+      "categoria": "biologia",
+      "livello": "intermedio",
+      "modalita": "agenti",
+      "descrizione": "Mostra come formiche rilascino feromoni che si diffondono ed evaporano sulle celle creando tracce chimiche emergenti.",
+      "percorsoFile": "esempi/biologia/formiche_feromoni.calvino"
+    },
+    {
+      "id": "ecosistema_lupi_pecore",
+      "titolo": "Ecosistema lupi, pecore ed erba",
+      "categoria": "biologia",
+      "livello": "avanzato",
+      "modalita": "agenti",
+      "descrizione": "Simulazione predatore-preda con erba rigenerante, consumo di energia, caccia nel vicinato e riproduzione.",
+      "percorsoFile": "esempi/biologia/ecosistema_lupi_pecore.calvino"
+    },
+    {
+      "id": "tutto_in_un_punto",
+      "titolo": "Espansione radiale da un punto iniziale",
+      "categoria": "cosmicomiche",
+      "livello": "base",
+      "modalita": "agenti",
+      "descrizione": "Particelle che nascono nello stesso punto centrale e si allontanano radialmente con velocità crescente con la distanza.",
+      "percorsoFile": "esempi/cosmicomiche/tutto_in_un_punto.calvino",
+      "riferimento": {
+        "racconto": "Tutto in un punto",
+        "libro": "Tutte le cosmicomiche (Le cosmicomiche)",
+        "ideaScientifica": "Nei modelli cosmologici dell'universo in espansione la materia si allontana da uno stato iniziale estremamente concentrato con velocità proporzionale alla distanza."
+      }
+    },
+    {
+      "id": "distanza_luna",
+      "titolo": "Attrazione mareale e orbita lunare",
+      "categoria": "cosmicomiche",
+      "livello": "intermedio",
+      "modalita": "grafica",
+      "descrizione": "Visualizza l'orbita ravvicinata della Luna antica, il rigonfiamento mareale terrestre e il fattore cubico della forza di marea.",
+      "percorsoFile": "esempi/cosmicomiche/distanza_luna.calvino",
+      "riferimento": {
+        "racconto": "La distanza della Luna",
+        "libro": "Tutte le cosmicomiche (Le cosmicomiche)",
+        "ideaScientifica": "In epoche geologiche remote la Luna orbitava molto più vicino alla Terra, generando maree molto più intense perché la forza mareale cresce come l'inverso del cubo della distanza."
+      }
+    },
+    {
+      "id": "spirale_logaritmica",
+      "titolo": "Geometria della spirale logaritmica",
+      "categoria": "cosmicomiche",
+      "livello": "intermedio",
+      "modalita": "grafica",
+      "descrizione": "Disegna una spirale logaritmica autosimilare con setti radiali e calcola il fattore di accrescimento a ogni giro completo.",
+      "percorsoFile": "esempi/cosmicomiche/spirale_logaritmica.calvino",
+      "riferimento": {
+        "racconto": "La spirale",
+        "libro": "Tutte le cosmicomiche (Le cosmicomiche)",
+        "ideaScientifica": "Molte conchiglie naturali si accrescono mantenendo invariata la propria forma geometrica secondo una spirale logaritmica, curva invariante rispetto ai cambiamenti di scala."
+      }
+    },
+    {
+      "id": "mitosi_cellulare",
+      "titolo": "Divisione cellulare e raddoppio esponenziale",
+      "categoria": "cosmicomiche",
+      "livello": "intermedio",
+      "modalita": "agenti",
+      "descrizione": "Simula la duplicazione progressiva di una colonia di cellule che raddoppiano ciclicamente fino al limite di spazio disponibile.",
+      "percorsoFile": "esempi/cosmicomiche/mitosi_cellulare.calvino",
+      "riferimento": {
+        "racconto": "La mitosi",
+        "libro": "Tutte le cosmicomiche (Ti con zero)",
+        "ideaScientifica": "Nella mitosi una cellula duplica il proprio patrimonio genetico e si divide in due figlie identiche, generando una crescita esponenziale limitata solo dallo spazio e dai nutrienti."
+      }
+    },
+    {
+      "id": "accrescimento_cristalli",
+      "titolo": "Ordine geometrico e accrescimento cristallino",
+      "categoria": "cosmicomiche",
+      "livello": "avanzato",
+      "modalita": "agenti",
+      "descrizione": "Simula l'aggregazione limitata da diffusione: molecole erranti si cristallizzano ordinatamente attorno a un germe centrale.",
+      "percorsoFile": "esempi/cosmicomiche/accrescimento_cristalli.calvino",
+      "riferimento": {
+        "racconto": "I cristalli",
+        "libro": "Tutte le cosmicomiche (Ti con zero)",
+        "ideaScientifica": "Nella cristallizzazione, particelle in moto casuale si aggregano attorno a un nucleo iniziale formando strutture ordinate attraverso un processo di aggregazione limitata da diffusione."
+      }
+    }
+  ]
+}

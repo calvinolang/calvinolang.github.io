@@ -1,5 +1,11 @@
 import { readFile } from "node:fs/promises";
-import { VERSIONE_CALVINO, esegui, type OpzioniEsecuzione } from "@calvino/nucleo";
+import {
+  VERSIONE_CALVINO,
+  creaDriverAgentiRegistratore,
+  creaDriverGraficoRegistratore,
+  esegui,
+  type OpzioniEsecuzione,
+} from "@calvino/nucleo";
 import { avviaConsole } from "./console.js";
 import { creaTema, rilevaColoriAttivi } from "./tema.js";
 
@@ -89,8 +95,19 @@ export async function eseguiCli(
     return 1;
   }
 
+  const registratore = io.opzioniNucleo?.driverGrafico
+    ? null
+    : creaDriverGraficoRegistratore();
+  const driverGrafico = io.opzioniNucleo?.driverGrafico ?? registratore!;
+  const registratoreAgenti = io.opzioniNucleo?.driverAgenti
+    ? null
+    : creaDriverAgentiRegistratore();
+  const driverAgenti = io.opzioniNucleo?.driverAgenti ?? registratoreAgenti!;
+
   const risultato = esegui(sorgente, {
     ...io.opzioniNucleo,
+    driverGrafico,
+    driverAgenti,
     origine: percorso,
     suStampa: (riga) => output.write(`${riga}\n`),
   });
@@ -100,6 +117,17 @@ export async function eseguiCli(
       errorOutput.write(`${tema.diagnostica(err)}\n`);
     }
     return 1;
+  }
+
+  if (registratore?.haCreatoTela()) {
+    output.write(
+      `${tema.sistema("Nota: questo programma usa la libreria Grafica. Apri la console web di Calvino per visualizzare la tela.")}\n`,
+    );
+  }
+  if (registratoreAgenti?.haCreatoMondo()) {
+    output.write(
+      `${tema.sistema("Nota: questo programma usa la libreria Agenti. Apri la console web di Calvino per visualizzare la simulazione.")}\n`,
+    );
   }
 
   return 0;

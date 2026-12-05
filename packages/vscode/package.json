@@ -1,0 +1,96 @@
+{
+  "name": "calvino-vscode",
+  "displayName": "Calvino — Linguaggio di programmazione in italiano",
+  "description": "Supporto completo in italiano per il linguaggio didattico Calvino: evidenziazione sintassi, diagnostica in tempo reale, completamento automatico, guida al passaggio del mouse, esecuzione ed esempi integrati.",
+  "version": "2.0.0-tappa6",
+  "publisher": "calvinolang",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Education"
+  ],
+  "keywords": [
+    "calvino",
+    "italiano",
+    "didattica",
+    "programmazione",
+    "grafica",
+    "agenti"
+  ],
+  "main": "./dist/estensione.cjs",
+  "activationEvents": [
+    "onLanguage:calvino",
+    "onCommand:calvino.eseguiFile",
+    "onCommand:calvino.verificaFile",
+    "onCommand:calvino.apriEsempio"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "calvino",
+        "aliases": [
+          "Calvino",
+          "calvino"
+        ],
+        "extensions": [
+          ".calvino"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "calvino",
+        "scopeName": "source.calvino",
+        "path": "./syntaxes/calvino.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "calvino",
+        "path": "./snippets/calvino.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "calvino.eseguiFile",
+        "title": "Esegui file corrente",
+        "category": "Calvino",
+        "icon": "$(play)"
+      },
+      {
+        "command": "calvino.verificaFile",
+        "title": "Verifica file corrente",
+        "category": "Calvino",
+        "icon": "$(check)"
+      },
+      {
+        "command": "calvino.apriEsempio",
+        "title": "Apri un esempio",
+        "category": "Calvino",
+        "icon": "$(book)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == calvino",
+          "command": "calvino.eseguiFile",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/bundle.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@calvino/nucleo": "*"
+  }
+}

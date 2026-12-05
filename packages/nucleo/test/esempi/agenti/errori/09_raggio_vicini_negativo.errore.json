@@ -1,0 +1,8 @@
+{
+  "codice": "AGE009",
+  "categoria": "Errore di esecuzione",
+  "riga": 3,
+  "colonna": 1,
+  "messaggioContiene": "non può essere negativo",
+  "suggerimentoContiene": "0"
+}

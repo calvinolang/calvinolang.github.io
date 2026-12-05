@@ -1,0 +1,53 @@
+// Scie di feromoni: coordinamento emergente in una colonia di formiche
+// Le formiche rilasciano feromone sulle celle; il segnale si diffonde ed evapora
+
+Agenti.semeCasuale(77)
+Agenti.creaMondo(18, 18, { dimensioneCella: 22, toroidale: vero, sfondo: "#111827" })
+Agenti.passiAlSecondo(10)
+
+Agenti.crea(12, "formica", (f) => {
+  f.vaiA(9, 9)
+  f.impostaColore("#fbbf24")
+  f.impostaForma("freccia")
+  f.impostaDimensione(0.85)
+})
+
+Agenti.adOgniPasso(() => {
+  Agenti.chiedi(Agenti.specie("formica"), (f) => {
+    costante cella = f.cellaSotto()
+    cella.imposta("feromone", cella.leggi("feromone", 0) + 6)
+    f.giraDestra(Agenti.casualeTra(-45, 45))
+    f.avanza(1)
+  })
+
+  Agenti.diffondi("feromone", 0.3)
+  Agenti.evapora("feromone", 0.08)
+
+  per (costante c di Agenti.celle()) {
+    costante livello = c.leggi("feromone", 0)
+    se (livello >= 4) {
+      c.impostaColore("#16a34a")
+    } altrimenti se (livello >= 1.5) {
+      c.impostaColore("#166534")
+    } altrimenti se (livello >= 0.3) {
+      c.impostaColore("#14532d")
+    } altrimenti {
+      c.impostaColore("#111827")
+    }
+  }
+})
+
+Agenti.eseguiPassi(10)
+
+variabile feromoneTotale = 0
+variabile celleAttive = 0
+per (costante c di Agenti.celle()) {
+  costante f = c.leggi("feromone", 0)
+  feromoneTotale = feromoneTotale + f
+  se (f >= 0.3) {
+    celleAttive = celleAttive + 1
+  }
+}
+
+stampa("Passi:", Agenti.passo(), "Celle con scia:", celleAttive)
+stampa("Feromone complessivo:", Matematica.arrotonda(feromoneTotale))

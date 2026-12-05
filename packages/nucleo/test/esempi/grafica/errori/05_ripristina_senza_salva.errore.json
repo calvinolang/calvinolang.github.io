@@ -1,0 +1,8 @@
+{
+  "codice": "GRA005",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "nessuno stato grafico salvato",
+  "suggerimentoContiene": "Grafica.salvaStile()"
+}

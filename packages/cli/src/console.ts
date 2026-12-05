@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import {
+  creaDriverAgentiRegistratore,
+  creaDriverGraficoRegistratore,
   creaSessione,
   eInputIncompleto,
   formattaValore,
@@ -31,7 +33,21 @@ export async function avviaConsole(opzioni: OpzioniConsole = {}): Promise<number
   const tema = creaTema(coloriAttivi);
   const leggiFile = opzioni.leggiFile ?? ((percorso: string) => readFile(percorso, "utf8"));
 
-  const sessione = creaSessione(opzioni.opzioniNucleo);
+  const registratore = opzioni.opzioniNucleo?.driverGrafico
+    ? null
+    : creaDriverGraficoRegistratore();
+  const driverGrafico = opzioni.opzioniNucleo?.driverGrafico ?? registratore!;
+  const registratoreAgenti = opzioni.opzioniNucleo?.driverAgenti
+    ? null
+    : creaDriverAgentiRegistratore();
+  const driverAgenti = opzioni.opzioniNucleo?.driverAgenti ?? registratoreAgenti!;
+  const sessione = creaSessione({
+    ...opzioni.opzioniNucleo,
+    driverGrafico,
+    driverAgenti,
+  });
+  let avvisoGraficaMostrato = false;
+  let avvisoAgentiMostrato = false;
   const stato: StatoConsole = { fileCaricato: null };
 
   const scriviOut = (testo: string): void => {
@@ -75,6 +91,21 @@ export async function avviaConsole(opzioni: OpzioniConsole = {}): Promise<number
     aggiornaPrompt();
   });
 
+  const verificaAvvisiVisivi = (): void => {
+    if (!avvisoGraficaMostrato && registratore?.haCreatoTela()) {
+      avvisoGraficaMostrato = true;
+      scriviOut(
+        `${tema.sistema("Nota: questo programma usa la libreria Grafica. Apri la console web di Calvino per visualizzare la tela.")}\n`,
+      );
+    }
+    if (!avvisoAgentiMostrato && registratoreAgenti?.haCreatoMondo()) {
+      avvisoAgentiMostrato = true;
+      scriviOut(
+        `${tema.sistema("Nota: questo programma usa la libreria Agenti. Apri la console web di Calvino per visualizzare la simulazione.")}\n`,
+      );
+    }
+  };
+
   const elaboraRiga = async (riga: string): Promise<void> => {
     if (chiusoConEsci) return;
 
@@ -88,6 +119,7 @@ export async function avviaConsole(opzioni: OpzioniConsole = {}): Promise<number
         scriviOut,
         scriviErr,
         pulisciSchermo,
+        verificaAvvisiVisivi,
       });
       if (esito.esci) {
         chiusoConEsci = true;
@@ -123,8 +155,11 @@ export async function avviaConsole(opzioni: OpzioniConsole = {}): Promise<number
       for (const err of risultato.errori) {
         scriviErr(`${tema.diagnostica(err)}\n`);
       }
-    } else if (risultato.haValore && risultato.valore) {
-      scriviOut(`${tema.valoreRisultato(formattaValore(risultato.valore, "console"))}\n`);
+    } else {
+      if (risultato.haValore && risultato.valore) {
+        scriviOut(`${tema.valoreRisultato(formattaValore(risultato.valore, "console"))}\n`);
+      }
+      verificaAvvisiVisivi();
     }
 
     aggiornaPrompt();

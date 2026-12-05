@@ -1,0 +1,8 @@
+{
+  "codice": "GRA009",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "maggiore di 0",
+  "suggerimentoContiene": "Grafica.dimensioneTesto"
+}

@@ -1,0 +1,5 @@
+Generazione 0 -> individui: 20
+Generazione 4 -> individui: 137
+Generazione 8 -> individui: 628
+Generazione 12 -> individui: 983
+Saturazione rispetto alla capacità portante (%): 98

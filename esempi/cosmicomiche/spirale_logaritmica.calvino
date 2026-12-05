@@ -1,0 +1,55 @@
+// Riferimento: "La spirale", in Tutte le cosmicomiche (Le cosmicomiche)
+// Idea scientifica: molte conchiglie naturali crescono mantenendo costante la forma
+// secondo una spirale logaritmica r(t) = a * E^(b * t), invariante rispetto alla scala
+
+Grafica.creaTela(400, 400)
+Grafica.sfondo("#0b132b")
+
+costante cx = 200
+costante cy = 200
+costante fattoreScala = 3.2
+costante crescita = 0.18
+costante passiTotali = 210
+costante passoAngolo = 0.1
+
+variabile precX = cx + fattoreScala
+variabile precY = cy
+
+Grafica.spessoreContorno(2)
+
+per (variabile i = 1; i <= passiTotali; i = i + 1) {
+  costante angolo = i * passoAngolo
+  costante raggio = fattoreScala * Matematica.potenza(Matematica.E, crescita * angolo)
+  costante x = cx + raggio * Matematica.coseno(angolo)
+  costante y = cy + raggio * Matematica.seno(angolo)
+
+  // Gradiente cromatico dal ciano all'oro lungo la crescita della conchiglia
+  se (i < 70) {
+    Grafica.contorno("#38bdf8")
+  } altrimenti se (i < 140) {
+    Grafica.contorno("#a78bfa")
+  } altrimenti {
+    Grafica.contorno("#fbbf24")
+  }
+
+  Grafica.linea(precX, precY, x, y)
+
+  // Setti radiali ogni 10 passi per evidenziare le camere di accrescimento
+  se (i % 10 == 0) {
+    Grafica.contorno("#475569")
+    Grafica.linea(cx, cy, x, y)
+  }
+
+  precX = x
+  precY = y
+}
+
+costante rapportoGiro =
+  Matematica.arrotonda(Matematica.potenza(Matematica.E, crescita * 2 * Matematica.PI) * 100) / 100
+costante raggioFinale =
+  Matematica.arrotonda(
+    fattoreScala * Matematica.potenza(Matematica.E, crescita * passiTotali * passoAngolo) * 10,
+  ) / 10
+
+stampa("Rapporto di accrescimento per giro completo:", rapportoGiro)
+stampa("Raggio raggiunto al passo", passiTotali, ":", raggioFinale)

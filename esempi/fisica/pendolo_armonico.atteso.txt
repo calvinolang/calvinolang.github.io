@@ -1,0 +1,2 @@
+Periodo teorico (s): 2.54
+Angolo dopo 20 passi (rad): 0.077

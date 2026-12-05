@@ -1,0 +1,2 @@
+Grafica.creaTela(300, 200)
+Grafica.dimensioneTesto(-10)

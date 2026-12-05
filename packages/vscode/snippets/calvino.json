@@ -1,0 +1,110 @@
+{
+  "Dichiarazione di funzione": {
+    "prefix": "funzione",
+    "body": [
+      "funzione ${1:nome}(${2:parametro}: ${3:numero}): ${4:numero} {",
+      "  ${5:ritorna parametro}",
+      "}"
+    ],
+    "description": "Crea una nuova funzione tipizzata in Calvino"
+  },
+  "Condizione se": {
+    "prefix": "se",
+    "body": [
+      "se (${1:condizione}) {",
+      "  ${2:// istruzioni}",
+      "}"
+    ],
+    "description": "Inserisce un blocco condizionale se"
+  },
+  "Condizione se-altrimenti": {
+    "prefix": "sealtrimenti",
+    "body": [
+      "se (${1:condizione}) {",
+      "  ${2:// ramo vero}",
+      "} altrimenti {",
+      "  ${3:// ramo falso}",
+      "}"
+    ],
+    "description": "Inserisce un blocco condizionale se / altrimenti"
+  },
+  "Ciclo per con contatore": {
+    "prefix": "per",
+    "body": [
+      "per (variabile ${1:i} = 0; ${1:i} < ${2:10}; ${1:i} = ${1:i} + 1) {",
+      "  ${3:stampa(i)}",
+      "}"
+    ],
+    "description": "Inserisce un ciclo per con variabile contatore"
+  },
+  "Ciclo per-di su lista": {
+    "prefix": "perdi",
+    "body": [
+      "per (costante ${1:elemento} di ${2:lista}) {",
+      "  ${3:stampa(elemento)}",
+      "}"
+    ],
+    "description": "Scorre tutti gli elementi di una lista con per ... di"
+  },
+  "Ciclo mentre": {
+    "prefix": "mentre",
+    "body": [
+      "mentre (${1:condizione}) {",
+      "  ${2:// istruzioni ripetute}",
+      "}"
+    ],
+    "description": "Inserisce un ciclo mentre"
+  },
+  "Selezione scegli": {
+    "prefix": "scegli",
+    "body": [
+      "scegli (${1:valore}) {",
+      "  caso ${2:1}:",
+      "    ${3:stampa(\"Uno\")}",
+      "    interrompi",
+      "  predefinito:",
+      "    ${4:stampa(\"Altro\")}",
+      "}"
+    ],
+    "description": "Inserisce un costrutto di scelta multipla scegli / caso / predefinito"
+  },
+  "Stampa a schermo": {
+    "prefix": "stampa",
+    "body": [
+      "stampa(${1:\"Ciao, Calvino!\"})"
+    ],
+    "description": "Stampa uno o più valori nella console"
+  },
+  "Tela grafica animata": {
+    "prefix": "tela",
+    "body": [
+      "Grafica.creaTela(${1:400}, ${2:300})",
+      "Grafica.sfondo(\"${3:blu}\")",
+      "",
+      "Grafica.anima(() => {",
+      "  Grafica.sfondo(\"${3:blu}\")",
+      "  Grafica.riempimento(\"${4:giallo}\")",
+      "  Grafica.cerchio(Grafica.larghezza() / 2, Grafica.altezza() / 2, ${5:60})",
+      "})"
+    ],
+    "description": "Crea uno scheletro completo per un disegno o animazione con Grafica"
+  },
+  "Mondo ad agenti": {
+    "prefix": "mondo",
+    "body": [
+      "Agenti.semeCasuale(${1:42})",
+      "Agenti.creaMondo(${2:20}, ${3:15}, { dimensioneCella: 20, toroidale: vero })",
+      "Agenti.crea(${4:10}, \"${5:formica}\", (a) => {",
+      "  a.impostaColore(\"${6:oro}\")",
+      "})",
+      "",
+      "Agenti.adOgniPasso(() => {",
+      "  Agenti.chiedi(Agenti.tutti(), (a) => {",
+      "    a.giraDestra(Agenti.casualeTra(-30, 30))",
+      "    a.avanza(1)",
+      "  })",
+      "})"
+    ],
+    "description": "Crea uno scheletro completo per una simulazione ad agenti con Agenti"
+  }
+}

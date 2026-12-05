@@ -1,0 +1,9 @@
+{
+  "codice": "ESE001",
+  "categoria": "Errore di esecuzione",
+  "riga": 3,
+  "colonna": 16,
+  "messaggioContiene": "zero",
+  "suggerimentoContiene": "divisore",
+  "eseguiFotogramma": true
+}

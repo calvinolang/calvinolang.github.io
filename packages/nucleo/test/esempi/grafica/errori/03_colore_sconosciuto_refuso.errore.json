@@ -1,0 +1,8 @@
+{
+  "codice": "GRA003",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "Forse intendevi 'rosso'?",
+  "suggerimentoContiene": "nome colore italiano"
+}

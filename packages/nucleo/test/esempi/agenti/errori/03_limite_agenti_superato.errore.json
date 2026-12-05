@@ -1,0 +1,8 @@
+{
+  "codice": "AGE003",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "2000",
+  "suggerimentoContiene": "elimina()"
+}

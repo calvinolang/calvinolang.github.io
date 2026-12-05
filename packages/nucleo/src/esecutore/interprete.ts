@@ -30,6 +30,8 @@ import {
   ottieniProprietaLista,
   ottieniProprietaTesto,
 } from "./libreriaStandard.js";
+import { creaStatoMondoAgenti } from "../agenti/mondo.js";
+import { creaStatoTelaNucleo } from "../grafica/tipiGrafica.js";
 import {
   VALORE_NULLO,
   VALORE_VUOTO,
@@ -78,19 +80,16 @@ export interface RisultatoInterprete {
   readonly ambienteFinale: AmbienteValori;
 }
 
-export function eseguiAST(
-  programma: Programma,
-  sorgente: string,
-  opzioni: OpzioniEsecuzione = {},
-  ambienteIniziale?: AmbienteValori,
-  mutaAmbienteIniziale = false,
-): RisultatoInterprete {
+export interface RisultatoCallback {
+  readonly successo: boolean;
+  readonly haValore: boolean;
+  readonly valore?: ValoreCalvino;
+  readonly stampe: readonly string[];
+  readonly errori: readonly Diagnostica[];
+}
+
+function creaMotoreInterprete(sorgente: string, opzioni: OpzioniEsecuzione) {
   const stampe: string[] = [];
-  const ambienteRadice = ambienteIniziale
-    ? mutaAmbienteIniziale
-      ? ambienteIniziale
-      : ambienteIniziale.clona()
-    : creaAmbienteValoriBase();
 
   const maxProfondita =
     opzioni.maxProfonditaRicorsione ?? MAX_PROFONDITA_RICORSIONE_PREDEFINITA;
@@ -861,55 +860,112 @@ export function eseguiAST(
     }
   }
 
-  try {
-    const esito = valutaListaIstruzioni(programma.istruzioni, ambienteRadice);
-    return {
-      successo: true,
-      haValore: esito.haValore,
-      valore: esito.valore,
-      stampe,
-      errori: [],
-      ambienteFinale: ambienteRadice,
-    };
-  } catch (err) {
+  function gestisciEccezione(
+    err: unknown,
+    intervalloFallback: IntervalloSorgente,
+  ): Diagnostica {
     if (err instanceof ErroreRuntimeCalvino) {
-      return {
-        successo: false,
-        haValore: false,
-        stampe,
-        errori: [err.diagnostica],
-        ambienteFinale: ambienteRadice,
-      };
+      return err.diagnostica;
     }
     if (err instanceof SegnaleLancia) {
-      const diag = erroreEsecuzione(
+      return erroreEsecuzione(
         "ESE012",
         `Errore lanciato dal programma: ${formattaValore(err.valore, "stampa")}`,
         "Gestisci questo errore con un blocco 'prova { ... } cattura (errore) { ... }'.",
         err.intervallo,
         sorgente,
       );
-      return {
-        successo: false,
-        haValore: false,
-        stampe,
-        errori: [diag],
-        ambienteFinale: ambienteRadice,
-      };
     }
-    const diagInterna = erroreEsecuzione(
+    return erroreEsecuzione(
       "ESE999",
       "Si è verificato un errore inatteso durante l'esecuzione del programma.",
       "Controlla le istruzioni del programma e riprova.",
-      programma.intervallo,
+      intervalloFallback,
       sorgente,
     );
+  }
+
+  return {
+    stampe,
+    valutaListaIstruzioni,
+    invocaFunzione,
+    gestisciEccezione,
+  };
+}
+
+export function eseguiAST(
+  programma: Programma,
+  sorgente: string,
+  opzioni: OpzioniEsecuzione = {},
+  ambienteIniziale?: AmbienteValori,
+  mutaAmbienteIniziale = false,
+): RisultatoInterprete {
+  const ambienteRadice = ambienteIniziale
+    ? mutaAmbienteIniziale
+      ? ambienteIniziale
+      : ambienteIniziale.clona()
+    : (() => {
+        const statoGrafico = creaStatoTelaNucleo(opzioni.driverGrafico ?? null);
+        statoGrafico.sorgenteCorrente = sorgente;
+        const statoAgenti = creaStatoMondoAgenti(opzioni.driverAgenti ?? null);
+        statoAgenti.sorgenteCorrente = sorgente;
+        return creaAmbienteValoriBase(statoGrafico, statoAgenti);
+      })();
+
+  const motore = creaMotoreInterprete(sorgente, opzioni);
+
+  try {
+    const esito = motore.valutaListaIstruzioni(programma.istruzioni, ambienteRadice);
+    return {
+      successo: true,
+      haValore: esito.haValore,
+      valore: esito.valore,
+      stampe: motore.stampe,
+      errori: [],
+      ambienteFinale: ambienteRadice,
+    };
+  } catch (err) {
     return {
       successo: false,
       haValore: false,
-      stampe,
-      errori: [diagInterna],
+      stampe: motore.stampe,
+      errori: [motore.gestisciEccezione(err, programma.intervallo)],
       ambienteFinale: ambienteRadice,
+    };
+  }
+}
+
+export function eseguiCallbackUtente(
+  fn: ValoreFunzioneUtente | ValoreFunzioneNativa,
+  argomenti: readonly ValoreCalvino[],
+  sorgente: string,
+  intervallo: IntervalloSorgente,
+  opzioni: OpzioniEsecuzione = {},
+): RisultatoCallback {
+  const motore = creaMotoreInterprete(sorgente, opzioni);
+  try {
+    const valore = motore.invocaFunzione(fn, argomenti, intervallo);
+    if (valore.genere === "vuoto") {
+      return {
+        successo: true,
+        haValore: false,
+        stampe: motore.stampe,
+        errori: [],
+      };
+    }
+    return {
+      successo: true,
+      haValore: true,
+      valore,
+      stampe: motore.stampe,
+      errori: [],
+    };
+  } catch (err) {
+    return {
+      successo: false,
+      haValore: false,
+      stampe: motore.stampe,
+      errori: [motore.gestisciEccezione(err, intervallo)],
     };
   }
 }

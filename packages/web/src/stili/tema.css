@@ -1,0 +1,632 @@
+:root {
+  --calvino-sfondo: #0d1117;
+  --calvino-superficie: #161b22;
+  --calvino-bordo: #30363d;
+  --calvino-testo: #e6edf3;
+  --calvino-attenuato: #8b949e;
+  --calvino-ciano: #56d4dd;
+  --calvino-verde: #56d364;
+  --calvino-rosso: #f85149;
+  --calvino-rosso-sfondo: rgba(248, 81, 73, 0.08);
+  --calvino-giallo: #e3b341;
+  --calvino-font: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--calvino-sfondo);
+  color: var(--calvino-testo);
+  font-family: var(--calvino-font);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.pagina-console {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.calvino-console {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 360px;
+  width: 100%;
+  background: var(--calvino-sfondo);
+  color: var(--calvino-testo);
+  font-family: var(--calvino-font);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow: hidden;
+}
+
+.calvino-console--trascinamento {
+  outline: 2px dashed var(--calvino-ciano);
+  outline-offset: -6px;
+}
+
+.calvino-trascrizione {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 20px 24px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  word-break: break-word;
+}
+
+.calvino-intestazione {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  align-self: flex-start;
+  max-width: 100%;
+  border: 1px solid var(--calvino-ciano);
+  border-radius: 8px;
+  padding: 10px 18px 10px 14px;
+  margin-bottom: 14px;
+  color: var(--calvino-ciano);
+  background: rgba(86, 212, 221, 0.05);
+}
+
+.calvino-intestazione-icona {
+  width: 60px;
+  height: 60px;
+  flex: 0 0 auto;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+}
+
+.calvino-intestazione-testi {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.calvino-intestazione-titolo {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.calvino-intestazione-sottotitolo {
+  opacity: 0.92;
+  margin-top: 2px;
+}
+
+.calvino-voce-input {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+.calvino-riga-input {
+  display: flex;
+  align-items: flex-start;
+  white-space: pre-wrap;
+}
+
+.calvino-prompt-principale {
+  color: var(--calvino-ciano);
+  font-weight: 700;
+  user-select: none;
+  flex: 0 0 auto;
+  white-space: pre;
+}
+
+.calvino-prompt-continuazione {
+  color: var(--calvino-attenuato);
+  user-select: none;
+  flex: 0 0 auto;
+  white-space: pre;
+}
+
+.calvino-testo-input {
+  color: var(--calvino-testo);
+  white-space: pre-wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.calvino-voce-stampa {
+  color: var(--calvino-testo);
+  white-space: pre-wrap;
+}
+
+.calvino-voce-valore {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: pre-wrap;
+}
+
+.calvino-simbolo-valore {
+  color: var(--calvino-verde);
+  user-select: none;
+}
+
+.calvino-testo-valore {
+  color: var(--calvino-ciano);
+}
+
+.calvino-voce-aiuto {
+  color: var(--calvino-testo);
+  white-space: pre-wrap;
+  margin: 4px 0;
+}
+
+.calvino-catalogo-esempi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--calvino-bordo);
+  border-radius: 8px;
+  background: var(--calvino-superficie);
+}
+
+.calvino-catalogo-intestazione {
+  color: var(--calvino-ciano);
+  font-weight: 700;
+}
+
+.calvino-catalogo-gruppo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calvino-catalogo-categoria {
+  color: var(--calvino-giallo);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.calvino-catalogo-elenco {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 6px;
+}
+
+.calvino-catalogo-riga {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calvino-catalogo-pulsante {
+  border: 1px solid var(--calvino-bordo);
+  border-radius: 4px;
+  padding: 1px 8px;
+  background: rgba(86, 212, 221, 0.08);
+  color: var(--calvino-ciano);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.calvino-catalogo-pulsante:hover,
+.calvino-catalogo-pulsante:focus-visible {
+  border-color: var(--calvino-ciano);
+  background: rgba(86, 212, 221, 0.18);
+  outline: none;
+}
+
+.calvino-catalogo-titolo {
+  color: var(--calvino-testo);
+}
+
+.calvino-catalogo-meta {
+  color: var(--calvino-attenuato);
+  font-size: 12px;
+}
+
+.calvino-catalogo-nota {
+  color: var(--calvino-attenuato);
+  font-size: 12px;
+  border-top: 1px solid rgba(48, 54, 61, 0.6);
+  padding-top: 6px;
+}
+
+.calvino-voce-sistema {
+  color: var(--calvino-attenuato);
+  white-space: pre-wrap;
+}
+
+.calvino-voce-successo {
+  color: var(--calvino-verde);
+  white-space: pre-wrap;
+}
+
+.calvino-voce-errore-testo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--calvino-rosso);
+  border-radius: 0 6px 6px 0;
+  background: var(--calvino-rosso-sfondo);
+  white-space: pre-wrap;
+}
+
+.calvino-errore-titolo {
+  color: var(--calvino-rosso);
+  font-weight: 700;
+}
+
+.calvino-errore-dettaglio {
+  color: var(--calvino-testo);
+  padding-left: 12px;
+}
+
+.calvino-errore-suggerimento {
+  color: var(--calvino-giallo);
+  padding-left: 12px;
+}
+
+.calvino-pannello-diagnostica {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--calvino-rosso);
+  border-radius: 0 6px 6px 0;
+  background: var(--calvino-rosso-sfondo);
+  overflow-x: auto;
+}
+
+.calvino-diag-intestazione {
+  color: var(--calvino-rosso);
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+.calvino-diag-codice,
+.calvino-diag-indicatore {
+  display: flex;
+  white-space: pre;
+}
+
+.calvino-diag-margine {
+  color: var(--calvino-attenuato);
+  user-select: none;
+  flex: 0 0 auto;
+}
+
+.calvino-diag-riga-sorgente {
+  color: var(--calvino-testo);
+}
+
+.calvino-diag-frecce {
+  color: var(--calvino-rosso);
+  font-weight: 700;
+}
+
+.calvino-diag-spiegazione {
+  color: var(--calvino-testo);
+  white-space: pre-wrap;
+  padding-left: 12px;
+}
+
+.calvino-diag-etichetta-cosa {
+  font-weight: 700;
+}
+
+.calvino-diag-suggerimento {
+  color: var(--calvino-testo);
+  white-space: pre-wrap;
+  padding-left: 12px;
+}
+
+.calvino-diag-etichetta-sugg {
+  color: var(--calvino-giallo);
+  font-weight: 700;
+}
+
+.calvino-area-prompt {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px 24px 12px;
+  border-top: 1px solid var(--calvino-bordo);
+  background: var(--calvino-sfondo);
+}
+
+.calvino-area-prompt--nascosta {
+  display: none;
+}
+
+.calvino-campo-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--calvino-testo);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  caret-color: var(--calvino-ciano);
+}
+
+.calvino-campo-input::placeholder {
+  color: var(--calvino-attenuato);
+  opacity: 0.65;
+}
+
+.calvino-barra-terminata {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--calvino-bordo);
+  background: var(--calvino-superficie);
+}
+
+.calvino-barra-terminata--nascosta {
+  display: none;
+}
+
+.calvino-testo-terminata {
+  color: var(--calvino-attenuato);
+}
+
+.calvino-pulsante-riavvia {
+  border: 1px solid var(--calvino-ciano);
+  border-radius: 6px;
+  padding: 6px 14px;
+  background: rgba(86, 212, 221, 0.12);
+  color: var(--calvino-ciano);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calvino-pulsante-riavvia:hover,
+.calvino-pulsante-riavvia:focus-visible {
+  background: rgba(86, 212, 221, 0.22);
+  outline: 2px solid var(--calvino-ciano);
+  outline-offset: 1px;
+}
+
+.calvino-barra-suggerimenti {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 6px 24px 10px;
+  background: var(--calvino-superficie);
+  border-top: 1px solid rgba(48, 54, 61, 0.6);
+  color: var(--calvino-attenuato);
+  font-size: 12px;
+}
+
+.calvino-stato-file {
+  color: var(--calvino-attenuato);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.calvino-stato-file--attivo {
+  color: var(--calvino-ciano);
+}
+
+.calvino-azioni-rapide {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calvino-azione-rapida {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--calvino-attenuato);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.calvino-azione-rapida:hover,
+.calvino-azione-rapida:focus-visible {
+  color: var(--calvino-testo);
+  border-color: var(--calvino-bordo);
+  background: rgba(230, 237, 243, 0.06);
+  outline: none;
+}
+
+.calvino-azione-rapida:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.calvino-overlay-trascinamento {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(13, 17, 23, 0.88);
+  color: var(--calvino-ciano);
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.calvino-console--trascinamento .calvino-overlay-trascinamento {
+  display: flex;
+}
+
+.calvino-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.calvino-colonna-console {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.calvino-pannello-tela {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--calvino-superficie);
+  border-bottom: 1px solid var(--calvino-bordo);
+  max-height: 55vh;
+  overflow: hidden;
+}
+
+.calvino-pannello-tela--nascosto {
+  display: none;
+}
+
+.calvino-barra-tela {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--calvino-bordo);
+  font-size: 12px;
+}
+
+.calvino-titolo-tela {
+  color: var(--calvino-ciano);
+  font-weight: 700;
+}
+
+.calvino-azioni-tela {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.calvino-pulsante-tela {
+  border: 1px solid var(--calvino-bordo);
+  border-radius: 5px;
+  padding: 3px 10px;
+  background: rgba(230, 237, 243, 0.04);
+  color: var(--calvino-testo);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.calvino-pulsante-tela:hover,
+.calvino-pulsante-tela:focus-visible {
+  border-color: var(--calvino-ciano);
+  color: var(--calvino-ciano);
+  outline: none;
+}
+
+.calvino-pulsante-tela--nascosto {
+  display: none;
+}
+
+.calvino-palco-tela {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: #090d12;
+  outline: none;
+}
+
+.calvino-palco-tela:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--calvino-ciano);
+}
+
+.calvino-contenitore-p5 canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--calvino-bordo);
+  border-radius: 4px;
+}
+
+.calvino-nota-tela {
+  padding: 4px 16px 6px;
+  font-size: 11px;
+  color: var(--calvino-attenuato);
+  border-top: 1px solid rgba(48, 54, 61, 0.5);
+}
+
+@media (min-width: 960px) {
+  .calvino-console--con-tela .calvino-corpo {
+    flex-direction: row-reverse;
+  }
+
+  .calvino-console--con-tela .calvino-pannello-tela {
+    flex: 0 1 56%;
+    max-height: none;
+    border-bottom: none;
+    border-left: 1px solid var(--calvino-bordo);
+  }
+}
+
+@media (max-width: 640px) {
+  .calvino-trascrizione {
+    padding: 14px 12px 10px;
+  }
+
+  .calvino-area-prompt,
+  .calvino-barra-terminata,
+  .calvino-barra-suggerimenti {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .calvino-intestazione {
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .calvino-intestazione-icona {
+    width: 48px;
+    height: 48px;
+  }
+}

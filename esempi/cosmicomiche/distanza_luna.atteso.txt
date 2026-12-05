@@ -1,0 +1,2 @@
+Fattore di riduzione della distanza: 3
+Intensità relativa della forza di marea (d^-3): 27 volte

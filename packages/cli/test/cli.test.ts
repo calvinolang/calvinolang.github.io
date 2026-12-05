@@ -110,4 +110,86 @@ describe("CLI @calvino/cli (esecuzione file e opzioni)", () => {
     expect(err3.testo()).toContain("Opzione sconosciuta");
     expect(err3.testo()).toContain("calvino --aiuto");
   });
+
+  it("esegue un file grafico valido da CLI con avviso italiano e segnala errori grafici con la stessa diagnostica", async () => {
+    const fileVirtuali: Record<string, string> = {
+      "disegno.calvino":
+        'Grafica.creaTela(300, 200)\nGrafica.sfondo("blu")\nGrafica.cerchio(150, 100, 60)\nstampa("Disegno pronto")\n',
+      "disegno_errato.calvino": 'Grafica.creaTela(300, 200)\nGrafica.sfondo("rossso")\n',
+    };
+    const leggiFile = async (p: string) => {
+      if (p in fileVirtuali) return fileVirtuali[p];
+      throw new Error("ENOENT");
+    };
+
+    const outOk = creaBufferScrivibile();
+    const errOk = creaBufferScrivibile();
+    expect(
+      await eseguiCli(["disegno.calvino"], {
+        output: outOk.stream,
+        errorOutput: errOk.stream,
+        colori: false,
+        leggiFile,
+      }),
+    ).toBe(0);
+    expect(outOk.testo()).toContain("Disegno pronto");
+    expect(outOk.testo()).toContain(
+      "Nota: questo programma usa la libreria Grafica. Apri la console web di Calvino per visualizzare la tela.",
+    );
+    expect(errOk.testo()).toBe("");
+
+    const outErr = creaBufferScrivibile();
+    const errErr = creaBufferScrivibile();
+    expect(
+      await eseguiCli(["disegno_errato.calvino"], {
+        output: outErr.stream,
+        errorOutput: errErr.stream,
+        colori: false,
+        leggiFile,
+      }),
+    ).toBe(1);
+    expect(errErr.testo()).toContain("Forse intendevi 'rosso'?");
+    expect(errErr.testo()).toContain("riga 2, colonna 1");
+  });
+
+  it("esegue una simulazione ad agenti deterministica da CLI con avviso italiano e stesse diagnostiche", async () => {
+    const fileVirtuali: Record<string, string> = {
+      "sim.calvino":
+        'Agenti.semeCasuale(7)\nAgenti.creaMondo(10, 10)\nAgenti.crea(3)\nAgenti.eseguiPassi(4)\nstampa("Passo:", Agenti.passo(), "Agenti:", Agenti.conta())\n',
+      "sim_err.calvino": "Agenti.crea(5)\n",
+    };
+    const leggiFile = async (p: string) => {
+      if (p in fileVirtuali) return fileVirtuali[p];
+      throw new Error("ENOENT");
+    };
+
+    const outOk = creaBufferScrivibile();
+    const errOk = creaBufferScrivibile();
+    expect(
+      await eseguiCli(["sim.calvino"], {
+        output: outOk.stream,
+        errorOutput: errOk.stream,
+        colori: false,
+        leggiFile,
+      }),
+    ).toBe(0);
+    expect(outOk.testo()).toContain("Passo: 4 Agenti: 3");
+    expect(outOk.testo()).toContain(
+      "Nota: questo programma usa la libreria Agenti. Apri la console web di Calvino per visualizzare la simulazione.",
+    );
+    expect(errOk.testo()).toBe("");
+
+    const outErr = creaBufferScrivibile();
+    const errErr = creaBufferScrivibile();
+    expect(
+      await eseguiCli(["sim_err.calvino"], {
+        output: outErr.stream,
+        errorOutput: errErr.stream,
+        colori: false,
+        leggiFile,
+      }),
+    ).toBe(1);
+    expect(errErr.testo()).toContain("prima di aver creato un mondo");
+    expect(errErr.testo()).toContain("Agenti.creaMondo");
+  });
 });

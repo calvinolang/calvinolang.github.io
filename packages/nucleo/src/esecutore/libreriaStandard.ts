@@ -1,4 +1,9 @@
+import { creaOggettoAgenti } from "../agenti/libreriaAgenti.js";
+import { creaStatoMondoAgenti } from "../agenti/mondo.js";
+import type { StatoMondoAgenti } from "../agenti/tipiAgenti.js";
 import { suggerisciSimile } from "../diagnostica/suggerimenti.js";
+import { creaOggettoGrafica } from "../grafica/libreriaGrafica.js";
+import { creaStatoTelaNucleo, type StatoTelaNucleo } from "../grafica/tipiGrafica.js";
 import { AmbienteValori } from "./ambiente.js";
 import {
   VALORE_NULLO,
@@ -93,7 +98,10 @@ function verificaRisultatoNumerico(
   return valoreNumero(n);
 }
 
-export function creaAmbienteValoriBase(): AmbienteValori {
+export function creaAmbienteValoriBase(
+  statoGrafico?: StatoTelaNucleo,
+  statoAgenti?: StatoMondoAgenti,
+): AmbienteValori {
   const amb = new AmbienteValori();
 
   amb.definisci(
@@ -452,6 +460,20 @@ export function creaAmbienteValoriBase(): AmbienteValori {
   ]);
 
   amb.definisci("Matematica", valoreOggetto(matematica), false, true, true);
+  amb.definisci(
+    "Grafica",
+    creaOggettoGrafica(statoGrafico ?? creaStatoTelaNucleo()),
+    false,
+    true,
+    true,
+  );
+  amb.definisci(
+    "Agenti",
+    creaOggettoAgenti(statoAgenti ?? creaStatoMondoAgenti()),
+    false,
+    true,
+    true,
+  );
 
   return amb;
 }

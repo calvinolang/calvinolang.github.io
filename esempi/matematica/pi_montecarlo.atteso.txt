@@ -1,0 +1,2 @@
+Punti lanciati: 600 Interni: 477
+Stima di pi greco: 3.18

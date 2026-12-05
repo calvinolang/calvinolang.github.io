@@ -1,0 +1,8 @@
+{
+  "codice": "GRA006",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "prima di iniziare una forma",
+  "suggerimentoContiene": "Grafica.iniziaForma()"
+}

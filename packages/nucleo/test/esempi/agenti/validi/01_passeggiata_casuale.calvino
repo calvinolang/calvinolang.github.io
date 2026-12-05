@@ -1,0 +1,18 @@
+// Simulazione 1: passeggiata casuale riproducibile con penna
+Agenti.semeCasuale(2026)
+Agenti.creaMondo(20, 20, { toroidale: vero, sfondo: "nero" })
+Agenti.crea(5, "viandante", (a) => {
+  a.vaiA(10, 10)
+  a.impostaColore("ciano")
+  a.pennaGiu()
+})
+
+Agenti.adOgniPasso(() => {
+  Agenti.chiedi(Agenti.specie("viandante"), (a) => {
+    a.giraDestra(Agenti.casualeTra(-45, 45))
+    a.avanza(1)
+  })
+})
+
+Agenti.eseguiPassi(10)
+stampa("Passi:", Agenti.passo(), "Viandanti:", Agenti.conta("viandante"))

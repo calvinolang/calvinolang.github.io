@@ -11,14 +11,19 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "build": "npm run build --workspace=@calvino/nucleo && npm run build --workspace=@calvino/cli",
-    "typecheck": "tsc -p packages/nucleo/tsconfig.json --noEmit && tsc -p packages/cli/tsconfig.json --noEmit",
+    "build": "npm run build --workspace=@calvino/nucleo && npm run build --workspace=@calvino/cli && npm run build --workspace=@calvino/web && npm run build --workspace=calvino-vscode",
+    "pubblica:sito": "npm run build --workspace=@calvino/web && node scripts/pubblica-sito.mjs",
+    "typecheck": "tsc -p packages/nucleo/tsconfig.json --noEmit && tsc -p packages/cli/tsconfig.json --noEmit && tsc -p packages/web/tsconfig.json --noEmit && tsc -p packages/vscode/tsconfig.json --noEmit",
+    "dev:web": "npm run dev --workspace=@calvino/web",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/p5": "^1.7.6",
+    "happy-dom": "^17.4.4",
     "typescript": "^5.7.2",
+    "vite": "^6.2.0",
     "vitest": "^3.0.5"
   }
 }

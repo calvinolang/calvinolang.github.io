@@ -1,0 +1,48 @@
+// Stima di pi greco con il metodo Monte Carlo
+// Lancia punti pseudo-casuali in un quadrato con un quarto di cerchio inscritto
+
+Grafica.creaTela(360, 360)
+Grafica.sfondo("#0f172a")
+
+// Disegna la cornice del quadrato e l'arco del quarto di cerchio
+Grafica.nessunRiempimento()
+Grafica.contorno("#38bdf8")
+Grafica.spessoreContorno(2)
+Grafica.rettangolo(20, 20, 320, 320)
+Grafica.arco(20, 340, 640, 640, -Matematica.PI / 2, 0)
+
+// Generatore pseudo-casuale deterministico (congruenziale lineare)
+variabile seme = 12345
+funzione prossimoCasuale(): numero {
+  seme = (seme * 1103515245 + 12345) % 2147483648
+  ritorna seme / 2147483648
+}
+
+costante totalePunti = 600
+variabile interni = 0
+
+Grafica.nessunContorno()
+per (variabile i = 0; i < totalePunti; i = i + 1) {
+  costante x = prossimoCasuale()
+  costante y = prossimoCasuale()
+  costante dentro = x * x + y * y <= 1
+
+  se (dentro) {
+    interni = interni + 1
+    Grafica.riempimento("#22c55e")
+  } altrimenti {
+    Grafica.riempimento("#f97316")
+  }
+
+  costante px = 20 + x * 320
+  costante py = 340 - y * 320
+  Grafica.cerchio(px, py, 4)
+}
+
+costante stimaPi = Matematica.arrotonda((4 * interni / totalePunti) * 1000) / 1000
+Grafica.riempimento("bianco")
+Grafica.dimensioneTesto(14)
+Grafica.scriviTesto("Stima di pi greco: " + inTesto(stimaPi), 24, 15)
+
+stampa("Punti lanciati:", totalePunti, "Interni:", interni)
+stampa("Stima di pi greco:", stimaPi)

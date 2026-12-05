@@ -1,0 +1,2 @@
+Ordine frattale: 3
+Segmenti totali del fiocco di Koch: 192

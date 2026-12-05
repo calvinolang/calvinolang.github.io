@@ -1,0 +1,8 @@
+{
+  "codice": "GRA001",
+  "categoria": "Errore di esecuzione",
+  "riga": 1,
+  "colonna": 1,
+  "messaggioContiene": "prima di aver creato una tela",
+  "suggerimentoContiene": "Grafica.creaTela"
+}

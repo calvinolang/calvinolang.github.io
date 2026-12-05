@@ -1,0 +1,4 @@
+Agenti.creaMondo(10, 10)
+costante a = Agenti.crea(1)[0]
+a.elimina()
+a.avanza(1)

@@ -1,0 +1,64 @@
+// Oscillazione di un pendolo semplice (integrazione numerica + animazione grafica)
+// Mostra il periodo teorico T = 2 * PI * radice(L / g) e anima l'asta oscillante
+
+Grafica.creaTela(360, 320)
+Grafica.fotogrammiAlSecondo(30)
+
+costante lunghezzaMetri = 1.6
+costante g = 9.81
+costante lunghezzaPx = 180
+costante pernoX = 180
+costante pernoY = 48
+
+variabile angolo = 0.75
+variabile velocitaAngolare = 0
+costante dt = 0.03
+
+funzione disegnaPendolo(a: numero): vuoto {
+  Grafica.sfondo("#0d1117")
+
+  // Supporto superiore
+  Grafica.contorno("#64748b")
+  Grafica.spessoreContorno(3)
+  Grafica.linea(110, pernoY, 250, pernoY)
+
+  // Posizione della massa sospesa
+  costante massaX = pernoX + lunghezzaPx * Matematica.seno(a)
+  costante massaY = pernoY + lunghezzaPx * Matematica.coseno(a)
+
+  // Filo e sfera
+  Grafica.contorno("#e2e8f0")
+  Grafica.spessoreContorno(2)
+  Grafica.linea(pernoX, pernoY, massaX, massaY)
+
+  Grafica.nessunContorno()
+  Grafica.riempimento("#38bdf8")
+  Grafica.cerchio(pernoX, pernoY, 8)
+  Grafica.riempimento("#f59e0b")
+  Grafica.cerchio(massaX, massaY, 26)
+}
+
+funzione avanzaPendolo(): vuoto {
+  costante accelerazione = -(g / lunghezzaMetri) * Matematica.seno(angolo)
+  velocitaAngolare = velocitaAngolare + accelerazione * dt
+  angolo = angolo + velocitaAngolare * dt
+}
+
+// Disegna il fotogramma iniziale e simula 20 passi per il riepilogo deterministico
+disegnaPendolo(angolo)
+per (variabile i = 0; i < 20; i = i + 1) {
+  avanzaPendolo()
+}
+
+costante periodoTeorico =
+  Matematica.arrotonda(2 * Matematica.PI * Matematica.radice(lunghezzaMetri / g) * 100) / 100
+costante angoloDopo = Matematica.arrotonda(angolo * 1000) / 1000
+
+// Continua l'animazione dal vivo nella console web
+Grafica.anima(() => {
+  avanzaPendolo()
+  disegnaPendolo(angolo)
+})
+
+stampa("Periodo teorico (s):", periodoTeorico)
+stampa("Angolo dopo 20 passi (rad):", angoloDopo)

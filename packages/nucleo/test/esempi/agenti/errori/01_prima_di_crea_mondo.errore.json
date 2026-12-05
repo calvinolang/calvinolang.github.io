@@ -1,0 +1,8 @@
+{
+  "codice": "AGE001",
+  "categoria": "Errore di esecuzione",
+  "riga": 1,
+  "colonna": 1,
+  "messaggioContiene": "prima di aver creato un mondo",
+  "suggerimentoContiene": "Agenti.creaMondo"
+}

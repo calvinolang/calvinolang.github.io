@@ -1,0 +1,5 @@
+Grafica.creaTela(200, 200)
+Grafica.anima(() => {
+  costante x = 10 / 0
+  Grafica.cerchio(x, 100, 20)
+})

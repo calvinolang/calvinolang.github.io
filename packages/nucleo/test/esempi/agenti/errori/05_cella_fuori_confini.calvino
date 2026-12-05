@@ -1,0 +1,2 @@
+Agenti.creaMondo(10, 10, { toroidale: falso })
+Agenti.cella(15, 5)

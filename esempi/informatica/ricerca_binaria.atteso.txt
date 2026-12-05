@@ -1,0 +1,2 @@
+Ricerca di 42 -> indice: 6 passi: 3
+Ricerca di 50 -> indice: -1 passi: 4

@@ -1,0 +1,8 @@
+{
+  "codice": "AGE007",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "lista vuota",
+  "suggerimentoContiene": "lunghezza"
+}

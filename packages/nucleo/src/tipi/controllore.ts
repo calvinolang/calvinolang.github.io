@@ -10,6 +10,8 @@ import {
   erroreVariabileSenzaTipoNeValore,
 } from "../diagnostica/catalogo.js";
 import { suggerisciSimile } from "../diagnostica/suggerimenti.js";
+import { registraTipiAgenti } from "../agenti/tipiControllore.js";
+import { registraTipiGrafica } from "../grafica/tipiControllore.js";
 import type { Diagnostica } from "../diagnostica/tipi.js";
 import type {
   Blocco,
@@ -140,6 +142,8 @@ export function creaAmbienteTipiBase(): AmbienteTipi {
     ["divisioneIntera", { tipo: fnNum2, opzionale: false }],
   ]);
   amb.dichiara("Matematica", tipoOggetto(campiMatematica), false, true, true);
+  registraTipiGrafica(amb);
+  registraTipiAgenti(amb);
 
   return amb;
 }

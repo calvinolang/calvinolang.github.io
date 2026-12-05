@@ -1,0 +1,69 @@
+// Riferimento: "La distanza della Luna", in Tutte le cosmicomiche (Le cosmicomiche)
+// Idea scientifica: in epoche remote la Luna orbitava molto più vicino alla Terra,
+// producendo forze di marea molto più intense (inversamente proporzionali al cubo della distanza)
+
+Grafica.creaTela(420, 360)
+Grafica.fotogrammiAlSecondo(30)
+
+costante centroX = 210
+costante centroY = 180
+costante raggioTerra = 44
+costante distanzaAntica = 105
+costante distanzaAttuale = 152
+variabile angoloOrbita = 0.6
+
+funzione disegnaSistema(angolo: numero): vuoto {
+  Grafica.sfondo("#070b1a")
+
+  // Orbita moderna (riferimento) e orbita ravvicinata antica
+  Grafica.nessunRiempimento()
+  Grafica.contorno("#334155")
+  Grafica.spessoreContorno(1)
+  Grafica.cerchio(centroX, centroY, distanzaAttuale * 2)
+
+  Grafica.contorno("#38bdf8")
+  Grafica.spessoreContorno(1.5)
+  Grafica.cerchio(centroX, centroY, distanzaAntica * 2)
+
+  // Rigonfiamento mareale orientato verso la Luna
+  Grafica.salvaStile()
+  Grafica.trasla(centroX, centroY)
+  Grafica.ruota(angolo)
+  Grafica.nessunContorno()
+  Grafica.riempimento("#0ea5e9")
+  Grafica.ellisse(0, 0, raggioTerra * 2 + 24, raggioTerra * 2 + 4)
+  Grafica.ripristinaStile()
+
+  // Terra
+  Grafica.nessunContorno()
+  Grafica.riempimento("#1d4ed8")
+  Grafica.cerchio(centroX, centroY, raggioTerra * 2)
+
+  // Luna lungo l'orbita ravvicinata
+  costante lunaX = centroX + distanzaAntica * Matematica.coseno(angolo)
+  costante lunaY = centroY + distanzaAntica * Matematica.seno(angolo)
+  Grafica.riempimento("#e2e8f0")
+  Grafica.cerchio(lunaX, lunaY, 26)
+  Grafica.riempimento("#cbd5e1")
+  Grafica.cerchio(lunaX - 4, lunaY - 3, 6)
+  Grafica.cerchio(lunaX + 5, lunaY + 4, 4)
+
+  // Didascalia scientifica
+  Grafica.riempimento("bianco")
+  Grafica.dimensioneTesto(12)
+  Grafica.scriviTesto("Orbita ravvicinata e rigonfiamento mareale", 16, 22)
+}
+
+disegnaSistema(angoloOrbita)
+
+// Rapporto tra forza di marea a distanza ridotta (d = 1/3 di quella attuale) e forza moderna
+costante fattoreDistanza = 3
+costante rapportoMarea = Matematica.potenza(fattoreDistanza, 3)
+
+Grafica.anima(() => {
+  angoloOrbita = angoloOrbita + 0.03
+  disegnaSistema(angoloOrbita)
+})
+
+stampa("Fattore di riduzione della distanza:", fattoreDistanza)
+stampa("Intensità relativa della forza di marea (d^-3):", rapportoMarea, "volte")

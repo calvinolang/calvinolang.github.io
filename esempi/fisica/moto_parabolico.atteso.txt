@@ -1,0 +1,3 @@
+Angolo di lancio: 50 gradi
+Altezza massima (m): 30.6
+Gittata simulata (m): 102

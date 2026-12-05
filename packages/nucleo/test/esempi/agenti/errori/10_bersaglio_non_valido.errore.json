@@ -1,0 +1,8 @@
+{
+  "codice": "AGE010",
+  "categoria": "Errore di esecuzione",
+  "riga": 3,
+  "colonna": 1,
+  "messaggioContiene": "agente o una cella",
+  "suggerimentoContiene": "Agenti.cella"
+}

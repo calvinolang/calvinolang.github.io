@@ -1,0 +1,21 @@
+// Modello di crescita logistica di una popolazione biologica
+// Equazione discreta: P(t+1) = P(t) + r * P(t) * (1 - P(t) / K)
+
+costante tassoCrescita = 0.65
+costante capacitaPortante = 1000
+variabile popolazione = 20
+
+stampa("Generazione 0 -> individui:", popolazione)
+
+per (variabile gen = 1; gen <= 12; gen = gen + 1) {
+  costante incremento =
+    tassoCrescita * popolazione * (1 - popolazione / capacitaPortante)
+  popolazione = popolazione + incremento
+  se (gen == 4 o gen == 8 o gen == 12) {
+    stampa("Generazione", gen, "-> individui:", Matematica.arrotonda(popolazione))
+  }
+}
+
+costante percentualeCapacita =
+  Matematica.arrotonda((popolazione / capacitaPortante) * 100)
+stampa("Saturazione rispetto alla capacità portante (%):", percentualeCapacita)

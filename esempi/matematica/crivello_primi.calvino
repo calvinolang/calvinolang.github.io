@@ -1,0 +1,33 @@
+// Crivello di Eratostene: trova tutti i numeri primi fino a un limite dato
+// Elimina progressivamente tutti i multipli di ciascun numero primo trovato
+
+funzione trovaPrimi(limite: numero): Lista<numero> {
+  costante ePrimo: Lista<booleano> = []
+  per (variabile i = 0; i <= limite; i = i + 1) {
+    ePrimo.aggiungi(i >= 2)
+  }
+
+  variabile candidato = 2
+  mentre (candidato * candidato <= limite) {
+    se (ePrimo[candidato]) {
+      variabile multiplo = candidato * candidato
+      mentre (multiplo <= limite) {
+        ePrimo[multiplo] = falso
+        multiplo = multiplo + candidato
+      }
+    }
+    candidato = candidato + 1
+  }
+
+  costante primi: Lista<numero> = []
+  per (variabile n = 2; n <= limite; n = n + 1) {
+    se (ePrimo[n]) {
+      primi.aggiungi(n)
+    }
+  }
+  ritorna primi
+}
+
+costante risultati = trovaPrimi(60)
+stampa("Numeri primi fino a 60:", risultati)
+stampa("Totale numeri primi trovati:", risultati.lunghezza)

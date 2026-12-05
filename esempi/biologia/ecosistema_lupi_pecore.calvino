@@ -1,0 +1,96 @@
+// Ecosistema predatore-preda: lupi, pecore ed erba che ricresce
+// Ogni specie segue regole locali di movimento, alimentazione, energia e riproduzione
+
+Agenti.semeCasuale(42)
+Agenti.creaMondo(20, 16, { dimensioneCella: 22, toroidale: vero })
+Agenti.passiAlSecondo(8)
+
+per (costante c di Agenti.celle()) {
+  c.imposta("erba", 10)
+  c.impostaColore("#2d6a4f")
+}
+
+Agenti.crea(20, "pecora", (p) => {
+  p.impostaColore("bianco")
+  p.impostaForma("cerchio")
+  p.impostaDimensione(0.85)
+  p.imposta("energia", 8)
+})
+
+Agenti.crea(5, "lupo", (l) => {
+  l.impostaColore("rosso")
+  l.impostaForma("triangolo")
+  l.impostaDimensione(1.05)
+  l.imposta("energia", 14)
+})
+
+Agenti.adOgniPasso(() => {
+  per (costante c di Agenti.celle()) {
+    costante erba = c.leggi("erba", 0)
+    se (erba < 10) {
+      costante nuova = erba + 1
+      c.imposta("erba", nuova)
+      se (nuova >= 10) {
+        c.impostaColore("#2d6a4f")
+      }
+    }
+  }
+
+  Agenti.chiedi(Agenti.specie("pecora"), (p) => {
+    p.giraDestra(Agenti.casualeTra(-35, 35))
+    p.avanza(1)
+    costante c = p.cellaSotto()
+    se (c.leggi("erba", 0) >= 10) {
+      c.imposta("erba", 0)
+      c.impostaColore("#5c4033")
+      p.imposta("energia", p.leggi("energia", 0) + 2)
+    } altrimenti {
+      p.imposta("energia", p.leggi("energia", 0) - 1)
+    }
+    se (p.leggi("energia", 0) >= 18) {
+      p.imposta("energia", 9)
+      p.riproduci((figlio) => {
+        figlio.imposta("energia", 9)
+      })
+    }
+    se (p.leggi("energia", 0) <= 0) {
+      p.elimina()
+    }
+  })
+
+  Agenti.chiedi(Agenti.specie("lupo"), (l) => {
+    costante prede = l.vicini(4, "pecora")
+    se (prede.lunghezza > 0) {
+      costante bersaglio = prede[0]
+      l.orientaVerso(bersaglio)
+      l.avanza(1)
+      se (l.distanzaDa(bersaglio) <= 1.2) {
+        bersaglio.elimina()
+        l.imposta("energia", l.leggi("energia", 0) + 10)
+      }
+    } altrimenti {
+      l.giraDestra(Agenti.casualeTra(-40, 40))
+      l.avanza(1)
+    }
+    l.imposta("energia", l.leggi("energia", 0) - 1)
+    se (l.leggi("energia", 0) >= 26) {
+      l.imposta("energia", 13)
+      l.riproduci((figlio) => {
+        figlio.imposta("energia", 13)
+      })
+    }
+    se (l.leggi("energia", 0) <= 0) {
+      l.elimina()
+    }
+  })
+})
+
+Agenti.eseguiPassi(15)
+stampa(
+  "Passi:",
+  Agenti.passo(),
+  "Pecore:",
+  Agenti.conta("pecora"),
+  "Lupi:",
+  Agenti.conta("lupo"),
+)

@@ -1,0 +1,5 @@
+Agenti.creaMondo(10, 10)
+Agenti.adOgniPasso(() => {
+  mentre (vero) {
+  }
+})

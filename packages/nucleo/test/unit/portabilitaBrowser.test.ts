@@ -28,6 +28,8 @@ describe("Portabilità browser di @calvino/nucleo (US4 / SC-006)", () => {
     const patternVietati = [
       /from\s+["']node:/,
       /import\s+["']node:/,
+      /from\s+["']p5["']/,
+      /import\s+["']p5["']/,
       /\bprocess\b/,
       /\bBuffer\b/,
       /\brequire\s*\(/,

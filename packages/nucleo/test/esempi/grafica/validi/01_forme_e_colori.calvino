@@ -1,0 +1,12 @@
+// Esempio grafico 1: forme geometriche base e colori italiani
+Grafica.creaTela(400, 300)
+Grafica.sfondo("azzurro")
+Grafica.riempimento("oro")
+Grafica.nessunContorno()
+Grafica.cerchio(200, 150, 90)
+Grafica.riempimento("verde")
+Grafica.rettangolo(0, 240, 400, 60)
+Grafica.contorno("bianco")
+Grafica.spessoreContorno(2)
+Grafica.linea(20, 20, 120, 60)
+stampa("Tela pronta:", Grafica.larghezza(), "x", Grafica.altezza())

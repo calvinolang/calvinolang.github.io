@@ -1,0 +1,8 @@
+{
+  "codice": "AGE006",
+  "categoria": "Errore di esecuzione",
+  "riga": 3,
+  "colonna": 1,
+  "messaggioContiene": "Forse intendevi 'freccia'?",
+  "suggerimentoContiene": "freccia"
+}

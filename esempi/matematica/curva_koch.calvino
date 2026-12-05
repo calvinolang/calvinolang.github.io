@@ -1,0 +1,64 @@
+// Fiocco di neve di Koch: geometria frattale ricorsiva
+// Ogni segmento viene suddiviso in quattro segmenti lunghi un terzo
+
+Grafica.creaTela(420, 420)
+Grafica.sfondo("#0b132b")
+Grafica.contorno("#6fffe9")
+Grafica.spessoreContorno(1.6)
+
+variabile segmentiDisegnati = 0
+
+funzione segmentoKoch(
+  x1: numero,
+  y1: numero,
+  x2: numero,
+  y2: numero,
+  livello: numero,
+): vuoto {
+  se (livello == 0) {
+    Grafica.linea(x1, y1, x2, y2)
+    segmentiDisegnati = segmentiDisegnati + 1
+    ritorna
+  }
+
+  costante dx = (x2 - x1) / 3
+  costante dy = (y2 - y1) / 3
+
+  costante ax = x1 + dx
+  costante ay = y1 + dy
+  costante bx = x1 + 2 * dx
+  costante by = y1 + 2 * dy
+
+  // Punta del triangolo equilatero costruito sul tratto centrale
+  costante cos60 = 0.5
+  costante sin60 = Matematica.radice(3) / 2
+  costante px = ax + dx * cos60 + dy * sin60
+  costante py = ay - dx * sin60 + dy * cos60
+
+  segmentoKoch(x1, y1, ax, ay, livello - 1)
+  segmentoKoch(ax, ay, px, py, livello - 1)
+  segmentoKoch(px, py, bx, by, livello - 1)
+  segmentoKoch(bx, by, x2, y2, livello - 1)
+}
+
+costante ordine = 3
+costante raggio = 155
+costante cx = 210
+costante cy = 215
+costante a1 = -Matematica.PI / 2
+costante a2 = a1 + (2 * Matematica.PI) / 3
+costante a3 = a2 + (2 * Matematica.PI) / 3
+
+costante x1 = cx + raggio * Matematica.coseno(a1)
+costante y1 = cy + raggio * Matematica.seno(a1)
+costante x2 = cx + raggio * Matematica.coseno(a2)
+costante y2 = cy + raggio * Matematica.seno(a2)
+costante x3 = cx + raggio * Matematica.coseno(a3)
+costante y3 = cy + raggio * Matematica.seno(a3)
+
+segmentoKoch(x1, y1, x2, y2, ordine)
+segmentoKoch(x2, y2, x3, y3, ordine)
+segmentoKoch(x3, y3, x1, y1, ordine)
+
+stampa("Ordine frattale:", ordine)
+stampa("Segmenti totali del fiocco di Koch:", segmentiDisegnati)

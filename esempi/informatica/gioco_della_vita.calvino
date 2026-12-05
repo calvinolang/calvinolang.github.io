@@ -1,0 +1,59 @@
+// Automa cellulare: Gioco della Vita di John Conway sulle celle di Agenti
+// Regole: una cella viva sopravvive con 2 o 3 vicini vivi; una spenta nasce con 3 vicini
+
+Agenti.creaMondo(18, 14, { dimensioneCella: 24, toroidale: vero })
+Agenti.passiAlSecondo(6)
+
+funzione coloraCella(c: Cella, viva: numero): vuoto {
+  c.imposta("viva", viva)
+  se (viva == 1) {
+    c.impostaColore("#38bdf8")
+  } altrimenti {
+    c.impostaColore("#0f172a")
+  }
+}
+
+per (costante c di Agenti.celle()) {
+  coloraCella(c, 0)
+}
+
+// Configurazione iniziale: un aliante in movimento + un oscillatore (lampeggiatore)
+costante coordinateIniziali: Lista<Lista<numero>> = [
+  [2, 1], [3, 2], [1, 3], [2, 3], [3, 3],
+  [12, 6], [13, 6], [14, 6]
+]
+per (costante punto di coordinateIniziali) {
+  coloraCella(Agenti.cella(punto[0], punto[1]), 1)
+}
+
+Agenti.adOgniPasso(() => {
+  // Fase 1: calcola lo stato successivo di ogni cella senza alterare quello corrente
+  per (costante c di Agenti.celle()) {
+    variabile viciniVivi = 0
+    per (costante v di c.vicini(vero)) {
+      viciniVivi = viciniVivi + v.leggi("viva", 0)
+    }
+    costante eraViva = c.leggi("viva", 0) == 1
+    variabile saraViva = 0
+    se (eraViva e (viciniVivi == 2 o viciniVivi == 3)) {
+      saraViva = 1
+    }
+    se (non eraViva e viciniVivi == 3) {
+      saraViva = 1
+    }
+    c.imposta("prossima", saraViva)
+  }
+
+  // Fase 2: applica simultaneamente il nuovo stato a tutta la griglia
+  per (costante c di Agenti.celle()) {
+    coloraCella(c, c.leggi("prossima", 0))
+  }
+})
+
+Agenti.eseguiPassi(4)
+
+variabile celleVive = 0
+per (costante c di Agenti.celle()) {
+  celleVive = celleVive + c.leggi("viva", 0)
+}
+stampa("Generazione:", Agenti.passo(), "Celle vive:", celleVive)

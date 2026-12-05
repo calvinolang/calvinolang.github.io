@@ -1,0 +1,2 @@
+Passi simulati: 25 Particelle: 15
+Spostamento quadratico medio: 12.87

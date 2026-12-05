@@ -1,0 +1,2 @@
+Grafica.creaTela(300, 200)
+Grafica.vertice(10, 20)

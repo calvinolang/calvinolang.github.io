@@ -1,0 +1,50 @@
+// Riferimento: "I cristalli", in Tutte le cosmicomiche (Ti con zero)
+// Idea scientifica: accrescimento cristallino per aggregazione limitata da diffusione (DLA),
+// in cui particelle erranti si fissano ordinatamente attorno a un germe centrale
+
+Agenti.semeCasuale(314)
+Agenti.creaMondo(19, 19, { dimensioneCella: 22, toroidale: vero, sfondo: "#090d16" })
+Agenti.passiAlSecondo(14)
+
+// Germe cristallino iniziale al centro della griglia
+costante germe = Agenti.cella(9, 9)
+germe.imposta("cristallo", 1)
+germe.impostaColore("#38bdf8")
+
+Agenti.crea(26, "molecola", (m) => {
+  m.impostaColore("#cbd5e1")
+  m.impostaForma("quadrato")
+  m.impostaDimensione(0.6)
+})
+
+funzione toccaCristallo(c: Cella): booleano {
+  per (costante vicina di c.vicini(falso)) {
+    se (vicina.leggi("cristallo", 0) == 1) {
+      ritorna vero
+    }
+  }
+  ritorna falso
+}
+
+Agenti.adOgniPasso(() => {
+  Agenti.chiedi(Agenti.specie("molecola"), (m) => {
+    m.giraDestra(Agenti.casualeTra(-90, 90))
+    m.avanza(1)
+    costante cella = m.cellaSotto()
+    se (cella.leggi("cristallo", 0) == 0 e toccaCristallo(cella)) {
+      cella.imposta("cristallo", 1)
+      cella.impostaColore("#7dd3fc")
+      m.elimina()
+    }
+  })
+})
+
+Agenti.eseguiPassi(30)
+
+variabile celleCristallo = 0
+per (costante c di Agenti.celle()) {
+  celleCristallo = celleCristallo + c.leggi("cristallo", 0)
+}
+
+stampa("Passi:", Agenti.passo(), "Celle cristallizzate:", celleCristallo)
+stampa("Molecole ancora libere:", Agenti.conta("molecola"))

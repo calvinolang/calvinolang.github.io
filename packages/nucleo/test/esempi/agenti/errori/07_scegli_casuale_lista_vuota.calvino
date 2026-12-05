@@ -1,0 +1,2 @@
+costante vuota: Lista<numero> = []
+Agenti.scegliCasuale(vuota)

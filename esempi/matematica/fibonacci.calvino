@@ -1,0 +1,19 @@
+// Sequenza di Fibonacci e convergenza verso la sezione aurea
+// Ogni numero è la somma dei due precedenti: 0, 1, 1, 2, 3, 5, 8, ...
+
+funzione fibonacci(n: numero): Lista<numero> {
+  costante sequenza: Lista<numero> = [0, 1]
+  per (variabile i = 2; i < n; i = i + 1) {
+    costante successivo = sequenza[i - 1] + sequenza[i - 2]
+    sequenza.aggiungi(successivo)
+  }
+  ritorna sequenza
+}
+
+costante termini = fibonacci(15)
+stampa("Primi 15 numeri di Fibonacci:", termini)
+
+costante ultimo = termini[termini.lunghezza - 1]
+costante penultimo = termini[termini.lunghezza - 2]
+costante rapporto = Matematica.arrotonda((ultimo / penultimo) * 1000) / 1000
+stampa("Rapporto aureo stimato (F14 / F13):", rapporto)

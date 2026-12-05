@@ -1,0 +1,8 @@
+{
+  "codice": "AGE004",
+  "categoria": "Errore di esecuzione",
+  "riga": 4,
+  "colonna": 1,
+  "messaggioContiene": "già stato eliminato",
+  "suggerimentoContiene": "a.vivo()"
+}

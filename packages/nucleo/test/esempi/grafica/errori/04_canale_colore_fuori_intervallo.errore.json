@@ -1,0 +1,8 @@
+{
+  "codice": "GRA004",
+  "categoria": "Errore di esecuzione",
+  "riga": 2,
+  "colonna": 1,
+  "messaggioContiene": "0–255",
+  "suggerimentoContiene": "0 e 255"
+}

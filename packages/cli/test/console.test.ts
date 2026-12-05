@@ -282,4 +282,52 @@ describe("Console interattiva @calvino/cli (US3 / SC-004)", () => {
     expect(err).toContain("Errore di tipo in sintassi_errata.calvino");
     expect(err).toContain("Errore di esecuzione in runtime_errato.calvino");
   });
+
+  it("supporta /esempi, /esempi <categoria>, /esempio <id>, /esegui da catalogo, avvisi visivi ed errori preservando la sessione (Tappa 5)", async () => {
+    const io = creaStreamTest();
+    const promessa = avviaConsole({
+      input: io.input,
+      output: io.output,
+      errorOutput: io.errorOutput,
+      colori: false,
+      isTTY: false,
+    });
+
+    io.input.write("costante salvata = 99\n");
+    io.input.write("/esempi\n");
+    io.input.write("/esempi COSMICOMICHE\n");
+    io.input.write("/esempi astronomia\n");
+    io.input.write("/esempio\n");
+    io.input.write("/esempio spirlae\n");
+    // Gli errori sui comandi esempi NON hanno alterato la sessione
+    io.input.write("salvata\n");
+
+    // Esecuzione esempio testuale + riesecuzione con /esegui
+    io.input.write("/esempio fibonacci\n");
+    io.input.write("/esegui\n");
+
+    // Esempi grafico e ad agenti emettono anche l'avviso italiano per la console web
+    io.input.write("/esempio spirale_logaritmica\n");
+    io.input.write("/esempio tutto_in_un_punto\n");
+    io.input.write("/esci\n");
+    io.input.end();
+
+    expect(await promessa).toBe(0);
+    const out = io.out();
+    const err = io.err();
+
+    expect(out).toContain("Catalogo degli esempi Calvino:");
+    expect(out).toContain("Esempi Calvino — Cosmicomiche:");
+    expect(out).toContain("↳ 99");
+    expect(out).toContain("Sequenza di Fibonacci e sezione aurea");
+    expect(out.match(/Rapporto aureo stimato \(F14 \/ F13\): 1\.618/g)?.length).toBe(2);
+    expect(out).toContain("Riferimento: «La spirale»");
+    expect(out).toContain("Nota: questo programma usa la libreria Grafica.");
+    expect(out).toContain("Nota: questo programma usa la libreria Agenti.");
+
+    expect(err).toContain("Categoria 'astronomia' non riconosciuta.");
+    expect(err).toContain("matematica, informatica, fisica, biologia, cosmicomiche");
+    expect(err).toContain("Specifica il nome dell'esempio da avviare.");
+    expect(err).toContain("Forse intendevi 'spirale_logaritmica'?");
+  });
 });
