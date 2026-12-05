@@ -1,6 +1,6 @@
 {
   "name": "@calvino/nucleo",
-  "version": "2.0.0-tappa1",
+  "version": "2.0.0",
   "description": "Nucleo puro e portabile dell'interprete Calvino (browser-safe, zero dipendenze)",
   "type": "module",
   "sideEffects": false,

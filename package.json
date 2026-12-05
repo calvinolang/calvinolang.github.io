@@ -1,6 +1,6 @@
 {
   "name": "calvino-monorepo",
-  "version": "2.0.0-tappa1",
+  "version": "2.0.0",
   "private": true,
   "description": "Calvino — Linguaggio di programmazione educativo interamente in italiano",
   "type": "module",

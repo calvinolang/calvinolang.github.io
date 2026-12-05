@@ -1,6 +1,6 @@
 {
   "name": "@calvino/web",
-  "version": "2.0.0-tappa2",
+  "version": "2.0.0",
   "description": "Console web interattiva di Calvino interamente in italiano",
   "type": "module",
   "main": "./dist/index.js",

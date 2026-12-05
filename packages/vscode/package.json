@@ -2,7 +2,7 @@
   "name": "calvino-vscode",
   "displayName": "Calvino — Linguaggio di programmazione in italiano",
   "description": "Supporto completo in italiano per il linguaggio didattico Calvino: evidenziazione sintassi, diagnostica in tempo reale, completamento automatico, guida al passaggio del mouse, esecuzione ed esempi integrati.",
-  "version": "2.0.0-tappa6",
+  "version": "2.0.0",
   "publisher": "calvinolang",
   "license": "MIT",
   "type": "module",

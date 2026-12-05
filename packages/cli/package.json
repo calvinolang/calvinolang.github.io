@@ -1,6 +1,6 @@
 {
   "name": "@calvino/cli",
-  "version": "2.0.0-tappa1",
+  "version": "2.0.0",
   "description": "Interprete da riga di comando e console interattiva di Calvino",
   "type": "module",
   "main": "./dist/cli.js",
