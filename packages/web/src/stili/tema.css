@@ -505,6 +505,372 @@ body {
   flex-direction: column;
 }
 
+.calvino-barra-tab {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 12px;
+  background: var(--calvino-superficie);
+  border-bottom: 1px solid var(--calvino-bordo);
+  overflow-x: auto;
+}
+
+.calvino-barra-tab--nascosta {
+  display: none;
+}
+
+.calvino-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--calvino-attenuato);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.calvino-tab:hover,
+.calvino-tab:focus-visible {
+  color: var(--calvino-testo);
+  background: rgba(230, 237, 243, 0.04);
+  outline: none;
+}
+
+.calvino-tab--attivo {
+  color: var(--calvino-ciano);
+  border-bottom-color: var(--calvino-ciano);
+  background: rgba(86, 212, 221, 0.06);
+}
+
+.calvino-tab-nome-file {
+  color: var(--calvino-attenuato);
+  font-weight: 400;
+  font-size: 12px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calvino-tab--attivo .calvino-tab-nome-file {
+  color: var(--calvino-testo);
+}
+
+.calvino-tab-indicatore {
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.calvino-tab-indicatore--visibile {
+  display: inline-block;
+}
+
+.calvino-tab-indicatore--novita {
+  background: var(--calvino-ciano);
+}
+
+.calvino-tab-indicatore--modifica {
+  background: var(--calvino-giallo);
+}
+
+.calvino-pannello-tab {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.calvino-pannello-tab--nascosto {
+  display: none;
+}
+
+/* Pannello Codice sorgente editabile con evidenziazione Calvino */
+.calvino-barra-codice {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 7px 14px;
+  background: rgba(22, 27, 34, 0.72);
+  border-bottom: 1px solid var(--calvino-bordo);
+  font-size: 12px;
+}
+
+.calvino-info-codice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.calvino-nome-codice {
+  color: var(--calvino-testo);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calvino-meta-codice {
+  color: var(--calvino-attenuato);
+  font-size: 11.5px;
+}
+
+.calvino-badge-modificato {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(227, 179, 65, 0.45);
+  background: rgba(227, 179, 65, 0.12);
+  color: var(--calvino-giallo);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.calvino-badge-modificato--nascosto {
+  display: none;
+}
+
+.calvino-azioni-codice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.calvino-pulsante-codice {
+  border: 1px solid var(--calvino-bordo);
+  border-radius: 5px;
+  padding: 3px 10px;
+  background: rgba(230, 237, 243, 0.04);
+  color: var(--calvino-testo);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.calvino-pulsante-codice:hover:not(:disabled),
+.calvino-pulsante-codice:focus-visible {
+  border-color: var(--calvino-ciano);
+  color: var(--calvino-ciano);
+  outline: none;
+}
+
+.calvino-pulsante-codice:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.calvino-pulsante-codice--primario {
+  border-color: rgba(86, 212, 221, 0.55);
+  background: rgba(86, 212, 221, 0.14);
+  color: var(--calvino-ciano);
+  font-weight: 700;
+}
+
+.calvino-pulsante-codice--primario:hover:not(:disabled),
+.calvino-pulsante-codice--primario:focus-visible {
+  border-color: var(--calvino-ciano);
+  background: rgba(86, 212, 221, 0.24);
+  color: #ffffff;
+}
+
+.calvino-pulsante-codice--nascosto {
+  display: none;
+}
+
+.calvino-editor-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  background: var(--calvino-sfondo);
+  overflow: hidden;
+}
+
+.calvino-editor-numeri {
+  flex: 0 0 auto;
+  min-width: 44px;
+  padding: 12px 10px 52px 10px;
+  background: #0b0f15;
+  border-right: 1px solid rgba(48, 54, 61, 0.7);
+  color: #6e7681;
+  font-family: var(--calvino-font);
+  font-size: 13.5px;
+  line-height: 1.6;
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+  overflow: hidden;
+}
+
+.calvino-editor-palco {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.calvino-editor-evidenziato,
+.calvino-editor-textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px 16px 36px 14px;
+  border: none;
+  font-family: var(--calvino-font);
+  font-size: 13.5px;
+  line-height: 1.6;
+  letter-spacing: normal;
+  font-variant-ligatures: none;
+  tab-size: 2;
+  white-space: pre;
+  word-wrap: normal;
+  overflow-wrap: normal;
+}
+
+.calvino-editor-evidenziato {
+  pointer-events: none;
+  overflow: hidden;
+  padding: 12px 32px 52px 14px;
+  background: transparent;
+  color: var(--calvino-testo);
+}
+
+.calvino-editor-codice {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.calvino-editor-textarea {
+  resize: none;
+  outline: none;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--calvino-ciano);
+}
+
+.calvino-editor-textarea::selection {
+  background: rgba(86, 212, 221, 0.25);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Colori evidenziazione sintassi Calvino (nessuna variazione di larghezza carattere per allineamento cursore) */
+.calvino-tok-dichiarazione,
+.calvino-tok-controllo,
+.calvino-tok-operatoreLogico {
+  color: #ff7b72;
+  text-shadow: 0 0 0.35px currentColor;
+}
+
+.calvino-tok-costanteLinguaggio {
+  color: #79c0ff;
+  text-shadow: 0 0 0.35px currentColor;
+}
+
+.calvino-tok-tipo {
+  color: #ffa657;
+}
+
+.calvino-tok-libreria {
+  color: #56d4dd;
+  text-shadow: 0 0 0.35px currentColor;
+}
+
+.calvino-tok-funzioneGlobale,
+.calvino-tok-funzione {
+  color: #d2a8ff;
+}
+
+.calvino-tok-numero {
+  color: #79c0ff;
+}
+
+.calvino-tok-stringa {
+  color: #7ee787;
+}
+
+.calvino-tok-interpolazione {
+  color: #e3b341;
+  text-shadow: 0 0 0.35px currentColor;
+}
+
+.calvino-tok-commento {
+  color: #8b949e;
+}
+
+.calvino-tok-operatore {
+  color: #c9d1d9;
+}
+
+/* Barra esito / diagnostica inline nell'editor */
+.calvino-codice-esito {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--calvino-bordo);
+  font-size: 12px;
+}
+
+.calvino-codice-esito--nascosto {
+  display: none;
+}
+
+.calvino-codice-esito--successo {
+  background: rgba(86, 211, 100, 0.08);
+  border-top-color: rgba(86, 211, 100, 0.35);
+  color: var(--calvino-verde);
+}
+
+.calvino-codice-esito--errore {
+  background: var(--calvino-rosso-sfondo);
+  border-top-color: rgba(248, 81, 73, 0.45);
+}
+
+.calvino-codice-esito-dettagli {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.calvino-codice-esito-titolo {
+  color: var(--calvino-rosso);
+  font-weight: 700;
+}
+
+.calvino-codice-esito-sugg {
+  color: var(--calvino-giallo);
+}
+
 .calvino-pannello-tela {
   flex: 0 0 auto;
   display: flex;

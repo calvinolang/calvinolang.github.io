@@ -9,6 +9,7 @@ import {
   trovaCategoriaEsempi,
   trovaEsempio,
   verifica,
+  type Diagnostica,
   type SessioneCalvino,
 } from "@calvino/nucleo";
 import {
@@ -44,7 +45,7 @@ export interface ContestoComandiWeb {
   readonly sessione: SessioneCalvino;
   readonly adattatoreFile: AdattatoreFile;
   ottieniFileAttivo(): FileAttivo | null;
-  impostaFileAttivo(file: FileAttivo | null): void;
+  impostaFileAttivo(file: FileAttivo | null, nuovoCaricamento?: boolean): void;
   ottieniProgrammaSalvabile(): ProgrammaSalvabile;
   impostaProgrammaSalvabile(programma: ProgrammaSalvabile): void;
   emetti(voce: VoceTrascrizione): void;
@@ -91,8 +92,18 @@ export function caricaSorgenteVerificato(
     return false;
   }
 
-  const numeroRighe = contaRighe(sorgente);
-  ctx.impostaFileAttivo({ nome, sorgente, numeroRighe });
+  const normalizzato = sorgente.replace(/\r\n/g, "\n");
+  const numeroRighe = contaRighe(normalizzato);
+  ctx.impostaFileAttivo(
+    {
+      nome,
+      sorgente: normalizzato,
+      numeroRighe,
+      sorgenteOriginale: normalizzato,
+      modificato: false,
+    },
+    true,
+  );
   ctx.emetti({
     tipo: "successo",
     testo: `File caricato: ${nome} (${etichettaRighe(numeroRighe)}). Digita /esegui per eseguirlo.`,
@@ -100,29 +111,54 @@ export function caricaSorgenteVerificato(
   return true;
 }
 
-function eseguiSorgenteFile(
+export interface EsitoEsecuzioneSorgente {
+  readonly successo: boolean;
+  readonly errori: readonly Diagnostica[];
+  readonly stampe: number;
+}
+
+export function eseguiSorgenteFile(
   nome: string,
   sorgente: string,
   ctx: ContestoComandiWeb,
-): void {
-  const risultato = ctx.sessione.eseguiFile(sorgente, {
+  nuovoCaricamento = false,
+): EsitoEsecuzioneSorgente {
+  const normalizzato = sorgente.replace(/\r\n/g, "\n");
+  let stampe = 0;
+  const risultato = ctx.sessione.eseguiFile(normalizzato, {
     origine: nome,
-    suStampa: (riga) => ctx.emetti({ tipo: "stampa", testo: riga }),
+    suStampa: (riga) => {
+      stampe += 1;
+      ctx.emetti({ tipo: "stampa", testo: riga });
+    },
   });
 
   if (!risultato.successo) {
     for (const err of risultato.errori) {
       ctx.emetti({ tipo: "diagnostica", diagnostica: err });
     }
-    return;
+    return {
+      successo: false,
+      errori: risultato.errori,
+      stampe,
+    };
   }
 
-  ctx.impostaFileAttivo({
-    nome,
-    sorgente,
-    numeroRighe: contaRighe(sorgente),
-  });
-  ctx.impostaProgrammaSalvabile(impostaBaseDaFileEseguito(sorgente));
+  const precedente = ctx.ottieniFileAttivo();
+  const sorgenteOriginale = nuovoCaricamento
+    ? normalizzato
+    : (precedente?.sorgenteOriginale ?? normalizzato);
+  ctx.impostaFileAttivo(
+    {
+      nome,
+      sorgente: normalizzato,
+      numeroRighe: contaRighe(normalizzato),
+      sorgenteOriginale,
+      modificato: !nuovoCaricamento && normalizzato !== sorgenteOriginale,
+    },
+    nuovoCaricamento,
+  );
+  ctx.impostaProgrammaSalvabile(impostaBaseDaFileEseguito(normalizzato));
 
   if (risultato.haValore && risultato.valore) {
     ctx.emetti({
@@ -130,6 +166,12 @@ function eseguiSorgenteFile(
       testoFormattato: formattaValore(risultato.valore, "console"),
     });
   }
+
+  return {
+    successo: true,
+    errori: [],
+    stampe,
+  };
 }
 
 export async function eseguiCaricaInterattivo(
@@ -286,7 +328,7 @@ export async function gestisciComandoSlash(
         tipo: "sistema",
         testo: formattaSchedaEsempioTesto(esempio),
       });
-      eseguiSorgenteFile(`${esempio.id}.calvino`, esempio.sorgente, ctx);
+      eseguiSorgenteFile(`${esempio.id}.calvino`, esempio.sorgente, ctx, true);
       return;
     }
 
@@ -354,7 +396,7 @@ export async function gestisciComandoSlash(
         return;
       }
 
-      eseguiSorgenteFile(esito.nome, esito.sorgente, ctx);
+      eseguiSorgenteFile(esito.nome, esito.sorgente, ctx, true);
       return;
     }
 

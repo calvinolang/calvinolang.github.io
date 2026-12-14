@@ -5,6 +5,7 @@ import {
   type IdCategoriaEsempio,
 } from "@calvino/nucleo";
 import { creaPannelloMondo } from "./agenti/pannelloMondo.js";
+import { creaPannelloCodice } from "./editorCodice.js";
 import { leggiFileBrowser } from "./fileBrowser.js";
 import { creaPannelloTela } from "./grafica/pannelloTela.js";
 import iconaCalvino from "./risorse/calvino-icona.png";
@@ -424,6 +425,52 @@ export function creaVistaDomConsole(
   const colonnaConsole = doc.createElement("div");
   colonnaConsole.className = "calvino-colonna-console";
 
+  const barraTab = doc.createElement("div");
+  barraTab.className = "calvino-barra-tab calvino-barra-tab--nascosta";
+  barraTab.setAttribute("role", "tablist");
+  barraTab.setAttribute("aria-label", "Viste della console");
+
+  const btnTabConsole = doc.createElement("button");
+  btnTabConsole.type = "button";
+  btnTabConsole.className = "calvino-tab calvino-tab--attivo";
+  btnTabConsole.setAttribute("role", "tab");
+  btnTabConsole.setAttribute("aria-selected", "true");
+  btnTabConsole.dataset.tabConsole = "console";
+  const etichettaTabConsole = doc.createElement("span");
+  etichettaTabConsole.className = "calvino-tab-etichetta";
+  etichettaTabConsole.textContent = "Console";
+  const indicatoreNovitaConsole = doc.createElement("span");
+  indicatoreNovitaConsole.className = "calvino-tab-indicatore calvino-tab-indicatore--novita";
+  indicatoreNovitaConsole.setAttribute("aria-hidden", "true");
+  btnTabConsole.appendChild(etichettaTabConsole);
+  btnTabConsole.appendChild(indicatoreNovitaConsole);
+
+  const btnTabCodice = doc.createElement("button");
+  btnTabCodice.type = "button";
+  btnTabCodice.className = "calvino-tab";
+  btnTabCodice.setAttribute("role", "tab");
+  btnTabCodice.setAttribute("aria-selected", "false");
+  btnTabCodice.dataset.tabConsole = "codice";
+  const etichettaTabCodice = doc.createElement("span");
+  etichettaTabCodice.className = "calvino-tab-etichetta";
+  etichettaTabCodice.textContent = "Codice";
+  const nomeFileTab = doc.createElement("span");
+  nomeFileTab.className = "calvino-tab-nome-file";
+  const indicatoreModificaTab = doc.createElement("span");
+  indicatoreModificaTab.className = "calvino-tab-indicatore calvino-tab-indicatore--modifica";
+  indicatoreModificaTab.setAttribute("aria-hidden", "true");
+  btnTabCodice.appendChild(etichettaTabCodice);
+  btnTabCodice.appendChild(nomeFileTab);
+  btnTabCodice.appendChild(indicatoreModificaTab);
+
+  barraTab.appendChild(btnTabConsole);
+  barraTab.appendChild(btnTabCodice);
+
+  const pannelloConsole = doc.createElement("div");
+  pannelloConsole.className = "calvino-pannello-tab calvino-pannello-console";
+  pannelloConsole.setAttribute("role", "tabpanel");
+  pannelloConsole.dataset.pannelloTab = "console";
+
   const pannelloTela = creaPannelloTela({
     doc,
     suPausa: () => controllore.fermaAnimazioneGrafica(),
@@ -442,9 +489,93 @@ export function creaVistaDomConsole(
     suChiudi: () => controllore.chiudiMondoAgenti(),
   });
 
-  colonnaConsole.appendChild(trascrizione);
-  colonnaConsole.appendChild(areaPrompt);
-  colonnaConsole.appendChild(barraTerminata);
+  type IdTabConsole = "console" | "codice";
+  let tabAttivo: IdTabConsole = "console";
+  let ultimaVersioneCaricamentoFile = 0;
+  let ultimaTrascrizione: readonly VoceTrascrizione[] | null = null;
+  let haNovitaConsole = false;
+
+  const portaInFondo = (): void => {
+    trascrizione.scrollTop = trascrizione.scrollHeight;
+  };
+
+  const aggiornaIndicatoreConsole = (): void => {
+    indicatoreNovitaConsole.classList.toggle(
+      "calvino-tab-indicatore--visibile",
+      haNovitaConsole && tabAttivo === "codice",
+    );
+  };
+
+  const impostaTabAttivo = (tab: IdTabConsole, portaFocus = false): void => {
+    tabAttivo = tab;
+    const suConsole = tab === "console";
+
+    btnTabConsole.classList.toggle("calvino-tab--attivo", suConsole);
+    btnTabConsole.setAttribute("aria-selected", suConsole ? "true" : "false");
+
+    btnTabCodice.classList.toggle("calvino-tab--attivo", !suConsole);
+    btnTabCodice.setAttribute("aria-selected", !suConsole ? "true" : "false");
+
+    pannelloConsole.classList.toggle("calvino-pannello-tab--nascosto", !suConsole);
+    pannelloCodice.elemento.classList.toggle("calvino-pannello-tab--nascosto", suConsole);
+
+    if (suConsole) {
+      haNovitaConsole = false;
+      portaInFondo();
+      if (portaFocus && !campoInput.disabled) {
+        campoInput.focus();
+      }
+    } else if (portaFocus) {
+      pannelloCodice.focus();
+    }
+
+    aggiornaIndicatoreConsole();
+  };
+
+  const pannelloCodice = creaPannelloCodice({
+    doc,
+    suModificaSorgente: (sorgente) => {
+      controllore.aggiornaSorgenteFileAttivo(sorgente);
+    },
+    suEsegui: () => {
+      const esito = controllore.eseguiFileAttivo();
+      if (!esito.successo) {
+        pannelloCodice.mostraEsitoEsecuzione({
+          tipo: "errore",
+          errori: esito.errori,
+        });
+        return;
+      }
+
+      if (esito.haPannelloVisivo) {
+        pannelloCodice.mostraEsitoEsecuzione({
+          tipo: "successo",
+          stampe: esito.stampe,
+        });
+      } else {
+        pannelloCodice.mostraEsitoEsecuzione(null);
+        impostaTabAttivo("console", true);
+      }
+    },
+    suSalva: () => {
+      void controllore.avviaSalvataggioInterattivo();
+    },
+    suRipristina: () => {
+      controllore.ripristinaSorgenteFileAttivo();
+      pannelloCodice.mostraEsitoEsecuzione(null);
+    },
+    suApriConsole: () => {
+      impostaTabAttivo("console", true);
+    },
+  });
+
+  pannelloConsole.appendChild(trascrizione);
+  pannelloConsole.appendChild(areaPrompt);
+  pannelloConsole.appendChild(barraTerminata);
+
+  colonnaConsole.appendChild(barraTab);
+  colonnaConsole.appendChild(pannelloConsole);
+  colonnaConsole.appendChild(pannelloCodice.elemento);
 
   corpo.appendChild(pannelloTela.elemento);
   corpo.appendChild(pannelloMondo.elemento);
@@ -462,10 +593,6 @@ export function creaVistaDomConsole(
     if (campoInput.scrollHeight > 0) {
       campoInput.style.height = `${Math.min(campoInput.scrollHeight, 260)}px`;
     }
-  };
-
-  const portaInFondo = (): void => {
-    trascrizione.scrollTop = trascrizione.scrollHeight;
   };
 
   let contatoreTrascinamento = 0;
@@ -554,11 +681,37 @@ export function creaVistaDomConsole(
 
   const suAvviaEsempio = (id: string): void => {
     void controllore.inviaTesto(`/esempio ${id}`).then(() => {
-      if (!campoInput.disabled) campoInput.focus();
+      if (tabAttivo === "console" && !campoInput.disabled) {
+        campoInput.focus();
+      } else if (tabAttivo === "codice") {
+        pannelloCodice.focus();
+      }
     });
   };
 
+  const suClickTabConsole = (): void => {
+    impostaTabAttivo("console", true);
+  };
+
+  const suClickTabCodice = (): void => {
+    impostaTabAttivo("codice", true);
+  };
+
+  const suKeyDownBarraTab = (evento: KeyboardEvent): void => {
+    if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
+      evento.preventDefault();
+      if (tabAttivo === "console") {
+        btnTabCodice.focus();
+        impostaTabAttivo("codice", false);
+      } else {
+        btnTabConsole.focus();
+        impostaTabAttivo("console", false);
+      }
+    }
+  };
+
   const suClickEsempi = (): void => {
+    impostaTabAttivo("console", false);
     void controllore.inviaTesto("/esempi").then(() => {
       if (!campoInput.disabled) campoInput.focus();
     });
@@ -566,17 +719,22 @@ export function creaVistaDomConsole(
 
   const suClickCarica = (): void => {
     void controllore.avviaCaricamentoInterattivo().then(() => {
-      if (!campoInput.disabled) campoInput.focus();
+      if (tabAttivo === "console" && !campoInput.disabled) {
+        campoInput.focus();
+      }
     });
   };
 
   const suClickSalva = (): void => {
     void controllore.avviaSalvataggioInterattivo().then(() => {
-      if (!campoInput.disabled) campoInput.focus();
+      if (tabAttivo === "console" && !campoInput.disabled) {
+        campoInput.focus();
+      }
     });
   };
 
   const suClickAiuto = (): void => {
+    impostaTabAttivo("console", false);
     void controllore.inviaTesto("/aiuto").then(() => {
       if (!campoInput.disabled) campoInput.focus();
     });
@@ -619,8 +777,10 @@ export function creaVistaDomConsole(
       } else if (esito.stato === "errore") {
         controllore.segnalaErrore(esito.messaggio, esito.suggerimento);
       }
-      if (!campoInput.disabled) {
+      if (tabAttivo === "console" && !campoInput.disabled) {
         campoInput.focus();
+      } else if (tabAttivo === "codice") {
+        pannelloCodice.focus();
       }
     });
   };
@@ -629,6 +789,9 @@ export function creaVistaDomConsole(
   campoInput.addEventListener("keydown", suKeyDown);
   trascrizione.addEventListener("click", suClickTrascrizione);
   pulsanteRiavvia.addEventListener("click", suClickRiavvia);
+  btnTabConsole.addEventListener("click", suClickTabConsole);
+  btnTabCodice.addEventListener("click", suClickTabCodice);
+  barraTab.addEventListener("keydown", suKeyDownBarraTab);
   btnEsempi.addEventListener("click", suClickEsempi);
   btnCarica.addEventListener("click", suClickCarica);
   btnSalva.addEventListener("click", suClickSalva);
@@ -639,12 +802,23 @@ export function creaVistaDomConsole(
   radice.addEventListener("drop", suDrop);
 
   const aggiorna = (stato: StatoConsoleWeb): void => {
-    trascrizione.textContent = "";
-    const frammento = doc.createDocumentFragment();
-    for (const voce of stato.trascrizione) {
-      frammento.appendChild(creaElementoVoce(voce, doc, suAvviaEsempio));
+    const trascrizioneCambiata = stato.trascrizione !== ultimaTrascrizione;
+    if (trascrizioneCambiata) {
+      if (
+        ultimaTrascrizione !== null &&
+        stato.trascrizione.length > ultimaTrascrizione.length &&
+        tabAttivo === "codice"
+      ) {
+        haNovitaConsole = true;
+      }
+      ultimaTrascrizione = stato.trascrizione;
+      trascrizione.textContent = "";
+      const frammento = doc.createDocumentFragment();
+      for (const voce of stato.trascrizione) {
+        frammento.appendChild(creaElementoVoce(voce, doc, suAvviaEsempio));
+      }
+      trascrizione.appendChild(frammento);
     }
-    trascrizione.appendChild(frammento);
 
     const terminata = stato.statoVita === "terminata";
     campoInput.disabled = terminata;
@@ -674,6 +848,34 @@ export function creaVistaDomConsole(
     btnSalva.disabled = terminata;
     btnAiuto.disabled = terminata;
 
+    const nuovoFileCaricato =
+      stato.fileAttivo !== null &&
+      stato.versioneCaricamentoFile !== ultimaVersioneCaricamentoFile;
+    ultimaVersioneCaricamentoFile = stato.versioneCaricamentoFile;
+
+    const mostraTab = stato.fileAttivo !== null && !terminata;
+    barraTab.classList.toggle("calvino-barra-tab--nascosta", !mostraTab);
+    nomeFileTab.textContent = stato.fileAttivo?.nome ?? "";
+    indicatoreModificaTab.classList.toggle(
+      "calvino-tab-indicatore--visibile",
+      Boolean(stato.fileAttivo?.modificato),
+    );
+
+    pannelloCodice.aggiorna({
+      fileAttivo: stato.fileAttivo,
+      disabilitato: terminata,
+      forzaSincroniaTesto: nuovoFileCaricato,
+    });
+
+    if (!mostraTab && tabAttivo !== "console") {
+      impostaTabAttivo("console", false);
+    } else if (nuovoFileCaricato) {
+      haNovitaConsole = stato.trascrizione.length > 1;
+      impostaTabAttivo("codice", false);
+    } else {
+      aggiornaIndicatoreConsole();
+    }
+
     radice.classList.toggle(
       "calvino-console--con-tela",
       stato.pannelloTela.visibile || stato.pannelloMondo.visibile,
@@ -681,7 +883,9 @@ export function creaVistaDomConsole(
     pannelloTela.aggiorna(stato.pannelloTela);
     pannelloMondo.aggiorna(stato.pannelloMondo);
 
-    portaInFondo();
+    if (trascrizioneCambiata && tabAttivo === "console") {
+      portaInFondo();
+    }
   };
 
   aggiorna(controllore.ottieniStato());
@@ -699,6 +903,9 @@ export function creaVistaDomConsole(
       campoInput.removeEventListener("keydown", suKeyDown);
       trascrizione.removeEventListener("click", suClickTrascrizione);
       pulsanteRiavvia.removeEventListener("click", suClickRiavvia);
+      btnTabConsole.removeEventListener("click", suClickTabConsole);
+      btnTabCodice.removeEventListener("click", suClickTabCodice);
+      barraTab.removeEventListener("keydown", suKeyDownBarraTab);
       btnEsempi.removeEventListener("click", suClickEsempi);
       btnCarica.removeEventListener("click", suClickCarica);
       btnSalva.removeEventListener("click", suClickSalva);
@@ -707,6 +914,7 @@ export function creaVistaDomConsole(
       radice.removeEventListener("dragover", suDragOver);
       radice.removeEventListener("dragleave", suDragLeave);
       radice.removeEventListener("drop", suDrop);
+      pannelloCodice.distruggi();
       pannelloTela.distruggi();
       pannelloMondo.distruggi();
       radice.remove();

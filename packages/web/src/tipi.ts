@@ -32,6 +32,15 @@ export interface FileAttivo {
   readonly nome: string;
   readonly sorgente: string;
   readonly numeroRighe: number;
+  readonly sorgenteOriginale?: string;
+  readonly modificato?: boolean;
+}
+
+export interface RisultatoEsecuzioneFileAttivo {
+  readonly successo: boolean;
+  readonly errori: readonly Diagnostica[];
+  readonly stampe: number;
+  readonly haPannelloVisivo: boolean;
 }
 
 export interface ProgrammaSalvabile {
@@ -91,6 +100,7 @@ export interface StatoConsoleWeb {
   readonly statoVita: StatoVitaSessione;
   readonly inContinuazione: boolean;
   readonly fileAttivo: FileAttivo | null;
+  readonly versioneCaricamentoFile: number;
   readonly haProgrammaSalvabile: boolean;
   readonly pannelloTela: StatoPannelloTela;
   readonly pannelloMondo: StatoPannelloMondo;
@@ -119,6 +129,9 @@ export interface ControlloreConsoleWeb {
   ottieniStato(): StatoConsoleWeb;
   inviaTesto(testo: string): Promise<void>;
   caricaFileDaOggetto(nome: string, contenuto: string): void;
+  aggiornaSorgenteFileAttivo(sorgente: string): void;
+  ripristinaSorgenteFileAttivo(): void;
+  eseguiFileAttivo(): RisultatoEsecuzioneFileAttivo;
   segnalaErrore(titolo: string, suggerimento?: string): void;
   avviaCaricamentoInterattivo(): Promise<void>;
   avviaSalvataggioInterattivo(nomeOpzionale?: string): Promise<void>;

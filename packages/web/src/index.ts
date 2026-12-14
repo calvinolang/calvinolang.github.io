@@ -11,6 +11,19 @@ export {
 export { COMANDI_WEB_NOTI, testoAiutoWeb } from "./comandi.js";
 export { creaControlloreConsole } from "./controllore.js";
 export { creaCronologia, CAPACITA_CRONOLOGIA_PREDEFINITA } from "./cronologia.js";
+export {
+  creaPannelloCodice,
+  type EsitoEsecuzioneEditor,
+  type OpzioniPannelloCodice,
+  type PannelloCodiceDom,
+  type StatoPannelloCodice,
+} from "./editorCodice.js";
+export {
+  renderizzaCodiceEvidenziato,
+  tokenizzaCalvino,
+  type SegmentoEvidenziato,
+  type TipoEvidenziazione,
+} from "./evidenziatore.js";
 export { creaAdattatoreFileBrowser, leggiFileBrowser } from "./fileBrowser.js";
 export { creaDriverP5, type DriverGraficoWeb, type OpzioniDriverP5 } from "./grafica/driverP5.js";
 export { creaPannelloTela, type OpzioniPannelloTela, type PannelloTelaDom } from "./grafica/pannelloTela.js";
@@ -56,6 +69,7 @@ export type {
   OpzioniControllore,
   OpzioniMontaggio,
   ProgrammaSalvabile,
+  RisultatoEsecuzioneFileAttivo,
   StatoConsoleWeb,
   StatoPannelloMondo,
   StatoPannelloTela,

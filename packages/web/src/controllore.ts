@@ -11,10 +11,12 @@ import {
   caricaSorgenteVerificato,
   eseguiCaricaInterattivo,
   eseguiSalvaInterattivo,
+  eseguiSorgenteFile,
   gestisciComandoSlash,
   type ContestoComandiWeb,
 } from "./comandi.js";
 import { creaCronologia } from "./cronologia.js";
+import { contaRighe } from "./nomiFile.js";
 import {
   aggiungiFrammentoValido,
   creaProgrammaSalvabileVuoto,
@@ -25,6 +27,7 @@ import type {
   FileAttivo,
   OpzioniControllore,
   ProgrammaSalvabile,
+  RisultatoEsecuzioneFileAttivo,
   StatoConsoleWeb,
   StatoVitaSessione,
   VoceTrascrizione,
@@ -45,12 +48,15 @@ export function creaControlloreConsole(
   let statoVita: StatoVitaSessione = "attiva";
   let bufferMultiriga = "";
   let fileAttivo: FileAttivo | null = null;
+  let versioneCaricamentoFile = 0;
   let programmaSalvabile: ProgrammaSalvabile = creaProgrammaSalvabileVuoto();
   let trascrizione: VoceTrascrizione[] = [creaVoceIntestazione()];
+  let istantaneaTrascrizione: readonly VoceTrascrizione[] = [...trascrizione];
   const cronologia = creaCronologia();
 
   const emetti = (voce: VoceTrascrizione): void => {
     trascrizione.push(voce);
+    istantaneaTrascrizione = [...trascrizione];
   };
 
   let sessione: SessioneCalvino;
@@ -62,6 +68,7 @@ export function creaControlloreConsole(
       statoVita,
       inContinuazione: bufferMultiriga.length > 0,
       fileAttivo,
+      versioneCaricamentoFile,
       haProgrammaSalvabile: haContenutoSalvabile(programmaSalvabile, fileAttivo),
       pannelloTela: {
         visibile: sg.telaCreata,
@@ -79,7 +86,7 @@ export function creaControlloreConsole(
         haPassoAutomatico: sa.haPassoAutomatico,
         inPausa: sa.haPassoAutomatico && !sa.simulazioneAttiva,
       },
-      trascrizione: [...trascrizione],
+      trascrizione: istantaneaTrascrizione,
     };
   };
 
@@ -113,8 +120,11 @@ export function creaControlloreConsole(
     },
     adattatoreFile: opzioni.adattatoreFile,
     ottieniFileAttivo: () => fileAttivo,
-    impostaFileAttivo: (file) => {
+    impostaFileAttivo: (file, nuovoCaricamento = false) => {
       fileAttivo = file;
+      if (file !== null && nuovoCaricamento) {
+        versioneCaricamentoFile += 1;
+      }
     },
     ottieniProgrammaSalvabile: () => programmaSalvabile,
     impostaProgrammaSalvabile: (programma) => {
@@ -123,6 +133,7 @@ export function creaControlloreConsole(
     emetti,
     pulisciTrascrizione: () => {
       trascrizione = [];
+      istantaneaTrascrizione = [];
     },
     terminaSessione: () => {
       sessione.chiudiTelaGrafica();
@@ -220,6 +231,82 @@ export function creaControlloreConsole(
       notifica();
     },
 
+    aggiornaSorgenteFileAttivo(sorgente: string): void {
+      if (statoVita !== "attiva" || !fileAttivo) {
+        return;
+      }
+      const normalizzato = sorgente.replace(/\r\n/g, "\n");
+      const sorgenteOriginale =
+        fileAttivo.sorgenteOriginale ?? fileAttivo.sorgente;
+      fileAttivo = {
+        nome: fileAttivo.nome,
+        sorgente: normalizzato,
+        numeroRighe: contaRighe(normalizzato),
+        sorgenteOriginale,
+        modificato: normalizzato !== sorgenteOriginale,
+      };
+      if (programmaSalvabile.baseFile !== null) {
+        programmaSalvabile = {
+          baseFile: normalizzato,
+          frammentiSessione: programmaSalvabile.frammentiSessione,
+        };
+      }
+      notifica();
+    },
+
+    ripristinaSorgenteFileAttivo(): void {
+      if (statoVita !== "attiva" || !fileAttivo) {
+        return;
+      }
+      const originale = fileAttivo.sorgenteOriginale ?? fileAttivo.sorgente;
+      fileAttivo = {
+        nome: fileAttivo.nome,
+        sorgente: originale,
+        numeroRighe: contaRighe(originale),
+        sorgenteOriginale: originale,
+        modificato: false,
+      };
+      if (programmaSalvabile.baseFile !== null) {
+        programmaSalvabile = {
+          baseFile: originale,
+          frammentiSessione: programmaSalvabile.frammentiSessione,
+        };
+      }
+      notifica();
+    },
+
+    eseguiFileAttivo(): RisultatoEsecuzioneFileAttivo {
+      if (statoVita !== "attiva" || !fileAttivo) {
+        return {
+          successo: false,
+          errori: [],
+          stampe: 0,
+          haPannelloVisivo: false,
+        };
+      }
+
+      emetti({
+        tipo: "sistema",
+        testo: `Esecuzione di ${fileAttivo.nome}...`,
+      });
+      const esito = eseguiSorgenteFile(
+        fileAttivo.nome,
+        fileAttivo.sorgente,
+        contestoComandi,
+        false,
+      );
+      notifica();
+
+      const sg = sessione.statoGrafico();
+      const sa = sessione.statoAgenti();
+      return {
+        successo: esito.successo,
+        errori: esito.errori,
+        stampe: esito.stampe,
+        haPannelloVisivo: sg.telaCreata || sa.mondoCreato,
+      };
+    },
+
     segnalaErrore(titolo: string, suggerimento?: string): void {
       if (statoVita !== "attiva") {
         return;
@@ -266,6 +353,7 @@ export function creaControlloreConsole(
         return;
       }
       trascrizione = [];
+      istantaneaTrascrizione = [];
       notifica();
     },
 
@@ -278,6 +366,7 @@ export function creaControlloreConsole(
       fileAttivo = null;
       programmaSalvabile = creaProgrammaSalvabileVuoto();
       trascrizione = [creaVoceIntestazione()];
+      istantaneaTrascrizione = [...trascrizione];
       cronologia.ripristinaPosizione();
       notifica();
     },
