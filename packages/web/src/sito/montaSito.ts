@@ -217,7 +217,7 @@ export function montaSitoCalvino(
         "Dalla stessa console si tracciano orbite e frattali con la libreria Grafica e si osservano ecosistemi, formiche e cristalli prendere forma passo dopo passo con la libreria Agenti.",
     },
     {
-      titolo: "Un solo meccanismo, tre tavoli",
+      titolo: "Un solo nucleo, tre ambienti",
       testo:
         "Console web nel browser, interprete da riga di comando e plugin per Visual Studio Code condividono lo stesso identico nucleo: un programma si comporta allo stesso modo ovunque.",
     },
@@ -250,7 +250,7 @@ export function montaSitoCalvino(
     creaTestataSezione(
       doc,
       "Console interattiva",
-      "La console sul tavolo",
+      "Prova subito nella console",
       "Scrivi un'espressione, digita /esempi o trascina qui un file .calvino. La risposta arriva subito, con la sobrietà di un taccuino a righe e la precisione di uno strumento da laboratorio.",
     ),
   );
